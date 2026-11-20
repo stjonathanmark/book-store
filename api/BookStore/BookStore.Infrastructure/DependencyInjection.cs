@@ -1,4 +1,4 @@
-﻿using BookStore.Application.Features.Books;
+﻿using BookStore.Application.Features.Books.SearchOpenLibrary;
 using BookStore.Domain;
 using BookStore.Domain.Books;
 using BookStore.Infrastructure.Database;

@@ -1,4 +1,4 @@
-﻿namespace BookStore.Application.Features.Books;
+﻿namespace BookStore.Application.Features.Books.SearchOpenLibrary;
 
 public class SearchOpenLibraryBy
 {
