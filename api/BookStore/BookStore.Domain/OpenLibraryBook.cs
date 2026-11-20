@@ -1,0 +1,24 @@
+﻿namespace BookStore.Domain;
+
+public class OpenLibraryBook : BaseBook
+{
+    public List<string> AuthorName { get; set; } = [];
+
+    public List<string> Isbn { get; set; } = [];
+
+    public string? CoverI { get; set; }
+
+    public static implicit operator Book(OpenLibraryBook openLibBook)
+    {
+        return new()
+        {
+            Title = openLibBook.Title,
+            Author = string.Join(", ", openLibBook.AuthorName),
+            Isbn = openLibBook.Isbn.FirstOrDefault() ?? string.Empty,
+            PublishedYear = openLibBook.PublishedYear,
+            Description = openLibBook.Description,
+            OpenLibraryKey = openLibBook.OpenLibraryKey,
+            CoverUrl = openLibBook.CoverI
+        };
+    }
+}
