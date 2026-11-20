@@ -1,4 +1,5 @@
 ﻿using BookStore.Application.Features.Books;
+using BookStore.Domain;
 using BookStore.Domain.Books;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -6,10 +7,17 @@ using System.Text;
 
 namespace BookStore.Infrastructure.ExternalApi;
 
-public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository bookRepository) : IOpenLibrary
+public class OpenLibrary : IOpenLibrary
 {
-    private readonly OpenLibraryOptions settings = options.Value;
-    private readonly IBookRepository books = bookRepository;
+    private readonly OpenLibraryOptions settings;
+    private readonly IBookRepository books;
+    private readonly List<string> allowedSearchAttrs = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
+
+    public OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository bookRepository)
+    {
+        settings = options.Value;
+        books = bookRepository;
+    }
 
     public async Task<OpenLibraryResult> Search(string searchTerm, string searchBy, int pageNumber, int pageSize)
     {
@@ -38,26 +46,24 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
 
     private void EnsureSearchByAttributeIsAllowed(string searchByAttribute)
     {
-        var allowedAttrs = settings.AllowedSearchAttributes;
-
-        if (allowedAttrs.Contains(searchByAttribute))
+        if (allowedSearchAttrs.Contains(searchByAttribute))
         {
             var sb = new StringBuilder("Open Library can only be searched by ");
 
-            if (allowedAttrs.Count == 1)
-                sb.Append($"{allowedAttrs.First()}.");
-            else if (allowedAttrs.Count == 2)
-                sb.Append($"{allowedAttrs[0]} and {allowedAttrs[0]}.");
+            if (allowedSearchAttrs.Count == 1)
+                sb.Append($"{allowedSearchAttrs.First()}.");
+            else if (allowedSearchAttrs.Count == 2)
+                sb.Append($"{allowedSearchAttrs[0]} and {allowedSearchAttrs[0]}.");
             else
             {
-                var lastIdx = allowedAttrs.Count - 1;
+                var lastIdx = allowedSearchAttrs.Count - 1;
                 for (int i = 0; i < lastIdx; i++)
                 {
                     var attrToAppend = (i > 0 && i < lastIdx
                         ? ", "
                         : i == lastIdx 
                             ? ", and "
-                            : string.Empty) + $"{allowedAttrs[i]}.";
+                            : string.Empty) + $"{allowedSearchAttrs[i]}.";
 
                     sb.Append(attrToAppend);
                 }

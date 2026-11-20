@@ -1,5 +1,9 @@
-﻿using BookStore.Domain;
+﻿using BookStore.Application.Features.Books;
+using BookStore.Domain;
+using BookStore.Domain.Books;
 using BookStore.Infrastructure.Database;
+using BookStore.Infrastructure.ExternalApi;
+using BookStore.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +19,8 @@ public static class DependencyInjection
             opts.UseSqlite(config.GetConnectionString("DefaultConnection"));
         });
 
+        services.AddScoped<IBookRepository, BookRepository>();
+        services.AddScoped<IOpenLibrary, OpenLibrary>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
