@@ -6,6 +6,10 @@ public class OpenLibraryBook : BaseBook
 
     public List<string> Isbn { get; set; } = [];
 
+    public string Key { get; set; } = string.Empty;
+
+    public int FirstPublishYear { get; set; }
+
     public string? CoverI { get; set; }
 
     public static implicit operator Book(OpenLibraryBook openLibBook)
@@ -15,9 +19,9 @@ public class OpenLibraryBook : BaseBook
             Title = openLibBook.Title,
             Author = string.Join(", ", openLibBook.AuthorName),
             Isbn = openLibBook.Isbn.FirstOrDefault() ?? string.Empty,
-            PublishedYear = openLibBook.PublishedYear,
+            PublishedYear = openLibBook.FirstPublishYear,
             Description = openLibBook.Description,
-            OpenLibraryKey = openLibBook.OpenLibraryKey,
+            OpenLibraryKey = openLibBook.Key,
             CoverUrl = openLibBook.CoverI
         };
     }

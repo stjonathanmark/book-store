@@ -1,4 +1,5 @@
-﻿using BookStore.Domain.Books;
+﻿using BookStore.Application.Features.Books;
+using BookStore.Domain.Books;
 using BookStore.Domain.Books.Entities;
 using BookStore.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -12,5 +13,18 @@ public class BookRepository : IBookRepository
     public BookRepository(DataContext context)
     {
         books = context.Set<Book>();
+    }
+
+    public async Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy)
+    {;
+        var query = searchBy switch
+        {
+            SearchOpenLibraryBy.Title => books.Where(b => b.Title.Contains(value)),
+            SearchOpenLibraryBy.Author => books.Where(b => b.Author.Contains(value)),
+            SearchOpenLibraryBy.ISBN => books.Where(b => b.Isbn.Contains(value)),
+            _ => books
+        };
+
+        return await query.Select(b => b.OpenLibraryKey).ToListAsync();
     }
 }

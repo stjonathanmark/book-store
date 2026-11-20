@@ -8,6 +8,10 @@ public class Book : BaseBook
 
     public string Isbn { get; set; } = string.Empty;
 
+    public string OpenLibraryKey { get; set; } = string.Empty;
+
+    public int? PublishedYear { get; set; }
+
     public string? CoverUrl { get; set; }
 
     public decimal Price { get; set; }
