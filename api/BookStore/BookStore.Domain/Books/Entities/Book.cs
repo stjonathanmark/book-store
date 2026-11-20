@@ -1,4 +1,4 @@
-﻿namespace BookStore.Domain;
+﻿namespace BookStore.Domain.Books.Entities;
 
 public class Book : BaseBook
 {
