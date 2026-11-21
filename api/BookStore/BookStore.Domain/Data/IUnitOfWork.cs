@@ -1,6 +1,6 @@
 ﻿using BookStore.Domain.Books;
 
-namespace BookStore.Domain;
+namespace BookStore.Domain.Data;
 
 public interface IUnitOfWork
 {

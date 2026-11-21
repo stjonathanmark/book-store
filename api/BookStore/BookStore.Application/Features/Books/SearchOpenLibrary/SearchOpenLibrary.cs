@@ -4,6 +4,7 @@ using BookStore.Application.Paging;
 using BookStore.Domain.Books.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace BookStore.Application.Features.Books.SearchOpenLibrary;
 
@@ -32,7 +33,7 @@ public static class SearchOpenLibrary
 
                 response = new()
                 {
-                    HttpCode = 200,
+                    HttpCode = (int)HttpStatusCode.OK,
                     Entities = result.Docs,
                     Successful = true,
                     Message = request.DefaultSuccessMessage,
@@ -43,7 +44,7 @@ public static class SearchOpenLibrary
             {
                 response = new()
                 {
-                    HttpCode = 500,
+                    HttpCode = (int)HttpStatusCode.InternalServerError,
                     Successful = false,
                     Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
                 };
@@ -55,8 +56,8 @@ public static class SearchOpenLibrary
 }
 
 [ApiController]
-[Route("api/[Controller]")]
-public class OpenLibraryController(ISender sender) : ControllerBase
+[Route("api/catalog")]
+public class SearchOpenLibraryController(ISender sender) : ControllerBase
 {
     [HttpGet("search")]
     public async Task<IActionResult> SearchOpenLibrary(SearchOpenLibrary.Query request)

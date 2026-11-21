@@ -2,21 +2,17 @@
 using BookStore.Domain.Books;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace BookStore.Infrastructure.ExternalApi;
 
-public class OpenLibrary : IOpenLibrary
+public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository bookRepository) : IOpenLibrary
 {
-    private readonly OpenLibraryOptions settings;
-    private readonly IBookRepository books;
+    private readonly OpenLibraryOptions settings = options.Value;
+    private readonly IBookRepository bookRepo = bookRepository;
     private readonly List<string> allowedSearchAttrs = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
-
-    public OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository bookRepository)
-    {
-        settings = options.Value;
-        books = bookRepository;
-    }
 
     public async Task<OpenLibraryResult> SearchAsync(string searchTerm, string searchBy, int pageNumber, int pageSize)
     {
@@ -33,9 +29,14 @@ public class OpenLibrary : IOpenLibrary
 
         var json = await httpResponse.Content.ReadAsStringAsync();
 
-        var openLibraryResult = JsonConvert.DeserializeObject<OpenLibraryResult>(json);
+        var jsonSettings = new JsonSerializerSettings()
+        {
+            ContractResolver = new LowerCaseUnderscoreContractResolver()
+        };
 
-        var openLibKeys = await books.GetOpenLibraryKeysAsync(searchTerm, searchBy);
+        var openLibraryResult = JsonConvert.DeserializeObject<OpenLibraryResult>(json, jsonSettings);
+
+        var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
 
         if (openLibKeys.Count > 0)
             openLibraryResult?.Docs = openLibraryResult.Docs.FindAll(d => !openLibKeys.Contains(d.Key));
@@ -67,10 +68,20 @@ public class OpenLibrary : IOpenLibrary
                     sb.Append(attrToAppend);
                 }
 
-                sb.Append(".");
+                sb.Append('.');
             }
 
             throw new ApplicationException(sb.ToString());
         }
+    }
+}
+
+public class LowerCaseUnderscoreContractResolver : DefaultContractResolver
+{
+    private readonly Regex regex = new("(?!(^[A-Z]))([A-Z])");
+
+    protected override string ResolvePropertyName(string propertyName)
+    {
+        return regex.Replace(propertyName, "_$2").ToLower();
     }
 }

@@ -6,23 +6,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Infrastructure.Repositories;
 
-public class BookRepository : IBookRepository
+public class BookRepository : BaseRepository<Book, int>, IBookRepository
 {
-    private readonly DbSet<Book> books;
-
     public BookRepository(DataContext context)
-    {
-        books = context.Set<Book>();
-    }
+        : base(context)
+    { }
 
     public async Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy)
     {
         var query = searchBy switch
         {
-            SearchOpenLibraryBy.Author => books.Where(b => b.Author.Contains(value)),
-            SearchOpenLibraryBy.ISBN => books.Where(b => b.Isbn.Contains(value)),
-            SearchOpenLibraryBy.Title => books.Where(b => b.Title.Contains(value)),
-            _ => books
+            SearchOpenLibraryBy.Author => set.Where(b => b.Author.Contains(value)),
+            SearchOpenLibraryBy.ISBN => set.Where(b => b.Isbn.Contains(value)),
+            SearchOpenLibraryBy.Title => set.Where(b => b.Title.Contains(value)),
+            _ => set
         };
 
         return await query.Select(b => b.OpenLibraryKey).ToListAsync();

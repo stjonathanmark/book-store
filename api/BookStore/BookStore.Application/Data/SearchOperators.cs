@@ -14,7 +14,11 @@ public static class SearchOperators
 
     public const string Is = "IS";
 
-    public const string Like = "LIKE";
+    public const string Like = ".Contains(\"{0}\")";
+
+    public const string StartsWith = ".StartsWith(\"{0}\")";
+
+    public const string EndsWith = ".EndsWith(\"{0}\")";
 
     public const string Between = "BETWEEN";
 

@@ -32,6 +32,9 @@ namespace BookStore.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Genre")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Isbn")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -56,6 +59,34 @@ namespace BookStore.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("books", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Author = "Engr. Michael David",
+                            CoverUrl = "https://covers.openlibrary.org/b/id/0-m.jpg",
+                            Genre = 6,
+                            Isbn = "9798576691074",
+                            OpenLibraryKey = "/works/OL35753476W",
+                            Price = 15.00m,
+                            PublishedYear = 2020,
+                            Stock = 10,
+                            Title = ". NET Programming for Beginners"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Author = "Ruth Watson",
+                            CoverUrl = "https://covers.openlibrary.org/b/id/0-m.jpg",
+                            Genre = 4,
+                            Isbn = "9780852554593",
+                            OpenLibraryKey = "/works/OL28222215W",
+                            Price = 25.00m,
+                            PublishedYear = 2003,
+                            Stock = 10,
+                            Title = "Civil Disorder Is the Disease of Ibadan"
+                        });
                 });
 #pragma warning restore 612, 618
         }

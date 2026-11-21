@@ -1,6 +1,9 @@
-﻿namespace BookStore.Domain.Books;
+﻿using BookStore.Domain.Books.Entities;
+using BookStore.Domain.Data.Repositories;
 
-public interface IBookRepository
+namespace BookStore.Domain.Books;
+
+public interface IBookRepository : IBaseRepository<Book, int>
 {
     Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy);
 }

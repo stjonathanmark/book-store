@@ -1,5 +1,5 @@
-﻿using BookStore.Domain;
-using BookStore.Domain.Books;
+﻿using BookStore.Domain.Books;
+using BookStore.Domain.Data;
 using BookStore.Infrastructure.Database;
 using BookStore.Infrastructure.Repositories;
 

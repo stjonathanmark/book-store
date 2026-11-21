@@ -144,25 +144,28 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
             ComparisonOperator.In => SearchOperators.In,
             ComparisonOperator.Is => SearchOperators.Is,
             ComparisonOperator.Between => SearchOperators.Between,
-            ComparisonOperator.StarsWith => SearchOperators.Like,
-            ComparisonOperator.EndsWith => SearchOperators.Like,
+            ComparisonOperator.StarsWith => SearchOperators.StartsWith,
+            ComparisonOperator.EndsWith => SearchOperators.EndsWith,
             _ => throw new NotSupportedException($"Comparison operator '{comparisonOperator}' is not supported.")
         };
 
-        filterBuilder.Append($"{columnName} {comparisonOp} ");
+        bool isWildCardOpt = comparisonOperator == ComparisonOperator.Like 
+            || comparisonOperator == ComparisonOperator.EndsWith 
+            || comparisonOperator == ComparisonOperator.StarsWith;
+
+        if (!isWildCardOpt)
+            filterBuilder.Append($"{columnName} {comparisonOp} ");
+        else if (value is not string)
+            throw new InvalidOperationException("In this application, LIKE, StartsWith, and EndsWith operators are only valid for string values.");
+        
 
         // Append value based on its type
         if (value is string stringValue)
         {
-            if (comparisonOperator == ComparisonOperator.StarsWith)
-            {
-                stringValue = $"{stringValue}%";
-            }
-            else if (comparisonOperator == ComparisonOperator.EndsWith)
-            {
-                stringValue = $"%{stringValue}";
-            }
-            filterBuilder.Append($"\"{stringValue}\"");
+            if (isWildCardOpt)
+                filterBuilder.Append($"{columnName}{string.Format(comparisonOp, stringValue)}");
+            else
+                filterBuilder.Append($"\"{stringValue}\"");
         }
         else if (value is DateTime dateTimeValue)
         {
@@ -250,6 +253,8 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
 
     protected string GetFilterString()
     {
+        ClearFilters();
+        UpdateFilters();
         if (filters.Count != 0 && allParenthesisClosed)
         {
             return string.Join(" ", filters);

@@ -12,6 +12,8 @@ public class Book : BaseBook
 
     public int? PublishedYear { get; set; }
 
+    public Genre Genre { get; set; }
+
     public string? CoverUrl { get; set; }
 
     public decimal Price { get; set; }

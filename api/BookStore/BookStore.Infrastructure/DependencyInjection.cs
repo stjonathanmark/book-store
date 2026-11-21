@@ -1,6 +1,6 @@
 ﻿using BookStore.Application.Features.Books.SearchOpenLibrary;
-using BookStore.Domain;
 using BookStore.Domain.Books;
+using BookStore.Domain.Data;
 using BookStore.Infrastructure.Database;
 using BookStore.Infrastructure.ExternalApi;
 using BookStore.Infrastructure.Repositories;

@@ -10,7 +10,7 @@ public class OpenLibraryBook : BaseBook
 
     public int FirstPublishYear { get; set; }
 
-    public string? CoverI { get; set; }
+    public int? CoverI { get; set; }
 
     public static implicit operator Book(OpenLibraryBook openLibBook)
     {
@@ -22,7 +22,7 @@ public class OpenLibraryBook : BaseBook
             PublishedYear = openLibBook.FirstPublishYear,
             Description = openLibBook.Description,
             OpenLibraryKey = openLibBook.Key,
-            CoverUrl = openLibBook.CoverI
+            CoverUrl = openLibBook.CoverI!.Value.ToString()
         };
     }
 }

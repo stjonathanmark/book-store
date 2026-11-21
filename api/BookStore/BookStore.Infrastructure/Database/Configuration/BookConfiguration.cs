@@ -12,9 +12,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 
         builder.HasKey(b => b.Id);
 
-        // Todo: Add seed data
-        //builder.HasData([
-        //    new() { Id = 1, Isbn = "", OpenLibraryKey = "", Title = "", Description = "", Author = "", PublishedYear = 2026, CoverUrl = "", Price = 1.00m, Stock = 1 }
-        //]);
+        builder.HasData([
+            new() { Id = 1, Isbn = "9798576691074", OpenLibraryKey = "/works/OL35753476W", Title = ". NET Programming for Beginners", Genre = Genre.NonFiction, Description = null, Author = "Engr. Michael David", PublishedYear = 2020, CoverUrl = "https://covers.openlibrary.org/b/id/0-m.jpg", Price = 15.00m, Stock = 10 },
+            new() { Id = 2, Isbn = "9780852554593", OpenLibraryKey = "/works/OL28222215W", Title = "Civil Disorder Is the Disease of Ibadan", Genre = Genre.History, Description = null, Author = "Ruth Watson", PublishedYear = 2003, CoverUrl = "https://covers.openlibrary.org/b/id/0-m.jpg", Price = 25.00m, Stock = 10 }
+        ]);
     }
 }
