@@ -2,5 +2,5 @@
 
 public interface IOpenLibrary
 {
-    Task<OpenLibraryResult> Search(string searchTerm, string searchBy, int pageNumber, int pageSize);
+    Task<OpenLibraryResult> SearchAsync(string searchTerm, string searchBy, int pageNumber, int pageSize);
 }

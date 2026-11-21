@@ -18,6 +18,8 @@ public class BaseResponse
         Data = response.Data;
     }
 
+    public int HttpCode { get; set; }
+
     public bool Successful { get; set; }
 
     public string Message { get; set; } = string.Empty;

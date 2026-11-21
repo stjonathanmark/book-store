@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Sqlite Databse Fiels
+*.db
+
 # dotenv files
 .env
 

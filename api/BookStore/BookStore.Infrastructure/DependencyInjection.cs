@@ -14,6 +14,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBookStoreInfrastructure(this IServiceCollection services, IConfiguration config)
     {
+        services.Configure<OpenLibraryOptions>(config.GetSection(OpenLibraryOptions.SectionName));
+
         services.AddDbContext<DataContext>(opts =>
         {
             opts.UseSqlite(config.GetConnectionString("DefaultConnection"));

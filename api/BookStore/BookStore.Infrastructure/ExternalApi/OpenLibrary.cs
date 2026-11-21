@@ -1,5 +1,4 @@
 ﻿using BookStore.Application.Features.Books.SearchOpenLibrary;
-using BookStore.Domain;
 using BookStore.Domain.Books;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -19,7 +18,7 @@ public class OpenLibrary : IOpenLibrary
         books = bookRepository;
     }
 
-    public async Task<OpenLibraryResult> Search(string searchTerm, string searchBy, int pageNumber, int pageSize)
+    public async Task<OpenLibraryResult> SearchAsync(string searchTerm, string searchBy, int pageNumber, int pageSize)
     {
         EnsureSearchByAttributeIsAllowed(searchBy);
 
@@ -46,7 +45,7 @@ public class OpenLibrary : IOpenLibrary
 
     private void EnsureSearchByAttributeIsAllowed(string searchByAttribute)
     {
-        if (allowedSearchAttrs.Contains(searchByAttribute))
+        if (!allowedSearchAttrs.Contains(searchByAttribute))
         {
             var sb = new StringBuilder("Open Library can only be searched by ");
 
@@ -57,19 +56,21 @@ public class OpenLibrary : IOpenLibrary
             else
             {
                 var lastIdx = allowedSearchAttrs.Count - 1;
-                for (int i = 0; i < lastIdx; i++)
+                for (int i = 0; i < allowedSearchAttrs.Count; i++)
                 {
                     var attrToAppend = (i > 0 && i < lastIdx
                         ? ", "
                         : i == lastIdx 
                             ? ", and "
-                            : string.Empty) + $"{allowedSearchAttrs[i]}.";
+                            : string.Empty) + $"{allowedSearchAttrs[i]}";
 
                     sb.Append(attrToAppend);
                 }
+
+                sb.Append(".");
             }
 
-            throw new Exception(sb.ToString());
+            throw new ApplicationException(sb.ToString());
         }
     }
 }

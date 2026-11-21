@@ -12,7 +12,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
     protected List<string> filters = [];
     protected bool allParenthesisClosed = true;
     protected int numberOfOpenParenthesis = 0;
-    protected uint maximumNumberOfPageLinks = 9;
+    protected int maximumNumberOfPageLinks = 9;
 
     public IEnumerable<string> Includes => includes;
 
@@ -34,7 +34,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
 
     public int? Take => IsPagingEnabled ? PageSize : null;
 
-    public uint MaximumNumberOfPageLinks { get => maximumNumberOfPageLinks; set => maximumNumberOfPageLinks = (value % 2 == 0) ? value - 1 : value; }
+    public int MaximumNumberOfPageLinks { get => maximumNumberOfPageLinks; set => maximumNumberOfPageLinks = (value % 2 == 0) ? value - 1 : value; }
 
     public int MedianPage
     {
