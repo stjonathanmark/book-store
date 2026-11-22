@@ -204,35 +204,44 @@ public static class GetAllBooks
     public class Response : MultiEntityResponse<Book>
     { }
 
-    public class Handler(IBookRepository bookRepository) : IRequestHandler<Query, Response>
+    public class Handler(IBookRepository bookRepository) : BaseHandler<Query, Response>
     {
         private readonly IBookRepository bookRepo = bookRepository;
 
-        public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var books = await bookRepo.GetAsync(request.Filter, request.OrderBy, request.PageNumber, request.PageSize);
+        public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
+            => await HandleMultiEntityQueryAsync<Query, Response, Book>(
+                request,
+                HttpStatusCode.OK,
+                async (request) =>
+                {
+                    var books = await bookRepo.GetAsync(request.Filter, request.OrderBy, request.PageNumber, request.PageSize);
 
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.OK,
-                    Entities = books,
-                    Successful = true,
-                    Message = request.DefaultSuccessMessage,
-                    PagingInfo = new Pager(bookRepo.EntitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks)
-                };
-            }
-            catch (Exception ex)
-            {
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.InternalServerError,
-                    Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-                };
-            }
-        }
+                    return (bookRepo.EntitiesFound, books);
+                });
+        //{
+        //    try
+        //    {
+        //        var books = await bookRepo.GetAsync(request.Filter, request.OrderBy, request.PageNumber, request.PageSize);
+
+        //        return new()
+        //        {
+        //            HttpCode = (int)HttpStatusCode.OK,
+        //            Entities = books,
+        //            Successful = true,
+        //            Message = request.DefaultSuccessMessage,
+        //            PagingInfo = new Pager(bookRepo.EntitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks)
+        //        };
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return new()
+        //        {
+        //            HttpCode = (int)HttpStatusCode.InternalServerError,
+        //            Successful = false,
+        //            Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
+        //        };
+        //    }
+        //}
     }
 }
 

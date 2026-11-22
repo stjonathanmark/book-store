@@ -1,5 +1,6 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
+using BookStore.Domain.Books.Entities;
 using BookStore.Domain.Data;
 using BookStore.Domain.Data.Repositories;
 using MediatR;
@@ -17,45 +18,22 @@ public static class DeleteBook
     public class Response : BaseResponse
     { }
 
-    public class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command, Response>
+    public class Handler(IUnitOfWork unitOfWork) : BaseHandler<Command, Response>
     {
         public IUnitOfWork uow = unitOfWork;
 
-        public async Task<Response> Handle(Command request, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var status = await uow.Books.DeleteAsync(request.EntityId);
-
-                if (status == DeletionStatus.NotFound)
-                    return new() { 
-                        HttpCode = (int)HttpStatusCode.NotFound, 
-                        Successful = false, 
-                        Message = $"Book requested for deletion with an ID of \"{request.EntityId}\" was not found." 
-                    };
-
-                if (status == DeletionStatus.NotDeleted)
-                    throw new ApplicationException($"An unknown error has prevented the book with the ID of \"{request.EntityId}\" from being deleted.");
-
-                await uow.CommitAsync();
-
-                return new()
+        public override async Task<Response> Handle(Command request, CancellationToken cancellationToken)
+            => await HandleSingleEntityCommandAsync<Command, Book, int>(
+                request, 
+                HttpStatusCode.OK,
+                $"Book requested for deletion with an ID of \"{request.EntityId}\" was not found.",
+                uow.Books.GetAsync,
+                async (request, book) => 
                 {
-                    HttpCode = (int)HttpStatusCode.OK,
-                    Successful = true,
-                    Message = request.DefaultSuccessMessage
-                };
-            }
-            catch (Exception ex)
-            {
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.InternalServerError,
-                    Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-                };
-            }
-        }
+                    uow.Books.Delete(book);
+
+                    await uow.CommitAsync();
+                });
     }
 }
 

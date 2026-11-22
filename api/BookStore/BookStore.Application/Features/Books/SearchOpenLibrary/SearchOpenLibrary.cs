@@ -21,33 +21,18 @@ public static class SearchOpenLibrary
     public class Response : MultiEntityResponse<OpenLibraryBook>
     { }
 
-    public class Handler(IOpenLibrary openLibrary) : IRequestHandler<Query, Response>
+    public class Handler(IOpenLibrary openLibrary) : BaseHandler<Query, Response>
     {
-        public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await openLibrary.SearchAsync(request.SearchTerm, request.SearchBy, request.PageNumber!.Value, request.PageSize!.Value);
+        public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
+           => await HandleMultiEntityQueryAsync<Query, Response, OpenLibraryBook>(
+               request, 
+               HttpStatusCode.OK, 
+               async (request) =>
+               {
+                   var result = await openLibrary.SearchAsync(request.SearchTerm, request.SearchBy, request.PageNumber!.Value, request.PageSize!.Value);
 
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.OK,
-                    Entities = result.Docs,
-                    Successful = true,
-                    Message = request.DefaultSuccessMessage,
-                    PagingInfo = new Pager(result.NumFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks)
-                };
-            }
-            catch(Exception ex)
-            {
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.InternalServerError,
-                    Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-                };
-            }
-        }
+                   return (result.NumFound, result.Docs);
+               });
     }
 }
 

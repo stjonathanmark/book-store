@@ -17,41 +17,15 @@ public static class GetBook
     public class Response : SingleEntityResponse<Book>
     { }
 
-    public class Hnadler(IBookRepository bookRepository) : IRequestHandler<Query, Response>
+    public class Handler(IBookRepository bookRepository) : BaseHandler<Query, Response>
     {
         private readonly IBookRepository bookRepo = bookRepository;
 
-        public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
-        {
-            try
+        public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
+            => await HandleSingleEntityQueryAsync<Query, Response, Book, int>(request, HttpStatusCode.OK, $"Book with the ID of \"{request.EntityId}\" was not found.", async (request) =>
             {
-                var book = await bookRepo.GetAsync(request.EntityId);
-
-                if (book is null) 
-                    return new() { 
-                        HttpCode = (int)HttpStatusCode.NotFound, 
-                        Successful = false, 
-                        Message = $"Book with the ID of \"{request.EntityId}\" was not found." 
-                    };
-
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.OK,
-                    Entity = book,
-                    Successful = true,
-                    Message = request.DefaultSuccessMessage
-                };
-            }
-            catch (Exception ex)
-            {
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.InternalServerError,
-                    Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-                };
-            }
-        }
+                return await bookRepo.GetAsync(request.EntityId);
+            });
     }
 }
 

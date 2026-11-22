@@ -58,22 +58,9 @@ public abstract class BaseRepository<TEntity, TId>(DbContext dbContext) : IBaseR
 
     #region Delete
 
-    public DeletionStatus Delete(TEntity entity)
+    public void Delete(TEntity entity)
     {
-        if (entity is null) return DeletionStatus.NotFound;
-
         set.Remove(entity);
-
-        return context.Entry(entity).State == EntityState.Deleted
-            ? DeletionStatus.Successful
-            : DeletionStatus.NotDeleted;
-    }
-
-    public async Task<DeletionStatus> DeleteAsync(TId id)
-    {
-        var entity = await GetAsync(id);
-
-        return Delete(entity!);
     }
 
     #endregion

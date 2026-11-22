@@ -3,6 +3,7 @@ using BookStore.Domain.Books;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -71,7 +72,12 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
                 sb.Append('.');
             }
 
-            throw new ApplicationException(sb.ToString());
+            throw new ApplicationException(sb.ToString()) 
+            { 
+                Data = { 
+                    { "HttpCode", HttpStatusCode.BadRequest } 
+                } 
+            };
         }
     }
 }

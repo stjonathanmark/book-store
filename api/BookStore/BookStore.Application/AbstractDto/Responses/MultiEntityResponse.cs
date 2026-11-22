@@ -21,5 +21,5 @@ public abstract class MultiEntityResponse<TEntity> : BaseResponse
 
     public IEnumerable<TEntity> Entities { get; set; } = [];
 
-    public PagingInfo? PagingInfo { get; set; }
+    public IPagingInfo? PagingInfo { get; set; }
 }

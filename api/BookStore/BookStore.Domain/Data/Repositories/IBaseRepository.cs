@@ -34,9 +34,7 @@ public interface IBaseRepository<TEntity, TId>
 
     #region Delete
 
-    DeletionStatus Delete(TEntity entity);
-
-    Task<DeletionStatus> DeleteAsync(TId id);
+    void Delete(TEntity entity);
 
     #endregion
 }

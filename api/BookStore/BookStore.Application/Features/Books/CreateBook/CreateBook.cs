@@ -19,36 +19,22 @@ public static class CreateBook
     public class Response : BaseResponse
     { }
 
-    public class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command, Response>
+    public class Handler(IUnitOfWork unitOfWork) : BaseHandler<Command, Response>
     {
         public IUnitOfWork uow = unitOfWork;
 
-        public async Task<Response> Handle(Command request, CancellationToken cancellationToken)
-        {
-            try
-            {
-                await uow.Books.CreateAsync(request.Book);
-
-                await uow.CommitAsync();
-
-                return new()
+        public override async Task<Response> Handle(Command request, CancellationToken cancellationToken)
+            => await HandleCommandAsync(
+                request,
+                HttpStatusCode.Created,
+                async (request) =>
                 {
-                    HttpCode = (int)HttpStatusCode.Created,
-                    Successful = true,
-                    Message = request.DefaultSuccessMessage
-                };
-            }
-            catch (Exception ex)
-            {
+                    await uow.Books.CreateAsync(request.Book);
 
-                return new()
-                {
-                    HttpCode = (int)HttpStatusCode.InternalServerError,
-                    Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-                };
-            }
-        }
+                    await uow.CommitAsync();
+
+                    return null; // Return null response to indicate command executed successfully.
+                });
     }
 }
 
