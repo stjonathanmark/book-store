@@ -156,7 +156,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
         if (!isWildCardOpt)
             filterBuilder.Append($"{columnName} {comparisonOp} ");
         else if (value is not string)
-            throw new InvalidOperationException("In this application, LIKE, StartsWith, and EndsWith operators are only valid for string values.");
+            throw new InvalidOperationException("LIKE, StartsWith, and EndsWith operators are only valid for string values.");
         
 
         // Append value based on its type

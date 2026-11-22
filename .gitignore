@@ -5,6 +5,8 @@
 
 # Sqlite Databse Fiels
 *.db
+*.db-shm
+*.db-wal
 
 # dotenv files
 .env

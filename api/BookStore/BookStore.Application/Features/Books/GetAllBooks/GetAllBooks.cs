@@ -210,13 +210,11 @@ public static class GetAllBooks
 
         public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
         {
-            Response response;
-
             try
             {
                 var books = await bookRepo.GetAsync(request.Filter, request.OrderBy, request.PageNumber, request.PageSize);
 
-                response = new()
+                return new()
                 {
                     HttpCode = (int)HttpStatusCode.OK,
                     Entities = books,
@@ -227,15 +225,13 @@ public static class GetAllBooks
             }
             catch (Exception ex)
             {
-                response = new()
+                return new()
                 {
                     HttpCode = (int)HttpStatusCode.InternalServerError,
                     Successful = false,
                     Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
                 };
             }
-
-            return response;
         }
     }
 }

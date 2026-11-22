@@ -25,13 +25,11 @@ public static class SearchOpenLibrary
     {
         public async Task<Response> Handle(Query request, CancellationToken cancellationToken)
         {
-            Response response;
-
             try
             {
                 var result = await openLibrary.SearchAsync(request.SearchTerm, request.SearchBy, request.PageNumber!.Value, request.PageSize!.Value);
 
-                response = new()
+                return new()
                 {
                     HttpCode = (int)HttpStatusCode.OK,
                     Entities = result.Docs,
@@ -42,15 +40,13 @@ public static class SearchOpenLibrary
             }
             catch(Exception ex)
             {
-                response = new()
+                return new()
                 {
                     HttpCode = (int)HttpStatusCode.InternalServerError,
                     Successful = false,
                     Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
                 };
             }
-
-            return response;
         }
     }
 }
