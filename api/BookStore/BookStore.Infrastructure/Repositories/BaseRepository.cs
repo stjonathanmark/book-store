@@ -5,16 +5,12 @@ using System.Linq.Expressions;
 
 namespace BookStore.Infrastructure.Repositories;
 
-public abstract class BaseRepository<TEntity, TId> : IBaseRepository<TEntity, TId>
+public abstract class BaseRepository<TEntity, TId>(DbContext dbContext) : IBaseRepository<TEntity, TId>
     where TEntity : class
     where TId : IEquatable<TId>
 {
-    protected readonly DbSet<TEntity> set;
-
-    public BaseRepository(DbContext dbContext)
-    {
-        set = dbContext.Set<TEntity>();
-    }
+    protected readonly DbSet<TEntity> set = dbContext.Set<TEntity>();
+    protected readonly DbContext context = dbContext;
 
     public int EntitiesFound { get; protected set; }
 
@@ -62,18 +58,22 @@ public abstract class BaseRepository<TEntity, TId> : IBaseRepository<TEntity, TI
 
     #region Delete
 
-    public void Delete(TEntity entity)
+    public DeletionStatus Delete(TEntity entity)
     {
-        if (entity is null) return;
+        if (entity is null) return DeletionStatus.NotFound;
 
         set.Remove(entity);
+
+        return context.Entry(entity).State == EntityState.Deleted
+            ? DeletionStatus.Successful
+            : DeletionStatus.NotDeleted;
     }
 
-    public async Task Delete(TId id)
+    public async Task<DeletionStatus> DeleteAsync(TId id)
     {
         var entity = await GetAsync(id);
 
-        Delete(entity!);
+        return Delete(entity!);
     }
 
     #endregion
