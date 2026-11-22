@@ -124,7 +124,7 @@ namespace BookStore.Application.Features
                 {
                     HttpCode = (int)(isAppEx && ex.Data.Contains("HttpCode") ? (HttpStatusCode)ex.Data["HttpCode"]! : HttpStatusCode.InternalServerError),
                     Successful = false,
-                    Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
+                    Message = isAppEx ? ex.Message : request.DefaultErrorMessage
                 };
             }
         }
