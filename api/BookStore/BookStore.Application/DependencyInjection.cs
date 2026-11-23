@@ -1,4 +1,6 @@
-﻿using BookStore.Application.Paging;
+﻿using BookStore.Application.Features.Books.CreateBook;
+using BookStore.Application.Paging;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BookStore.Application;
@@ -11,6 +13,8 @@ public static class DependencyInjection
         {
             opts.RegisterServicesFromAssembly(typeof(Pager).Assembly);
         });
+
+        services.AddValidatorsFromAssemblyContaining<CreateBook.Validator>();
 
         return services;
     }

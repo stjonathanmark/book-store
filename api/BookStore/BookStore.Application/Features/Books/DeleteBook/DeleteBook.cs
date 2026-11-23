@@ -1,8 +1,9 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
+using BookStore.Application.AbstractDto.Validators;
 using BookStore.Domain.Books.Entities;
 using BookStore.Domain.Data;
-using BookStore.Domain.Data.Repositories;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -18,13 +19,23 @@ public static class DeleteBook
     public class Response : BaseResponse
     { }
 
-    public class Handler(IUnitOfWork unitOfWork) : BaseHandler<Command, Response>
+    public class Validator : SingleEntityRequestValidator<Command, int, Response>
+    {
+        public override void CreateRulesForId()
+        {
+            RuleFor(cmd => cmd.EntityId)
+                .GreaterThan(0).WithMessage("Book ID is required and must be 1 or higher for deletion.");
+        }
+    }
+
+    public class Handler(IUnitOfWork unitOfWork, IValidator<Command> validator) : BaseHandler<Command, Response>
     {
         public IUnitOfWork uow = unitOfWork;
 
         public override async Task<Response> Handle(Command request, CancellationToken cancellationToken)
             => await HandleSingleEntityCommandAsync<Command, Book, int>(
                 request, 
+                validator,
                 HttpStatusCode.OK,
                 $"Book requested for deletion with an ID of \"{request.EntityId}\" was not found.",
                 uow.Books.GetAsync,
@@ -42,7 +53,7 @@ public static class DeleteBook
 public class DeleteBookController(ISender sender) : ControllerBase
 {
     [HttpDelete("{entityId}")]
-    public async Task<IActionResult> Delete([FromRoute] DeleteBook.Command request)
+    public async Task<IActionResult> Delete([FromRoute(Name = "entityId")] DeleteBook.Command request)
     {
         var response = await sender.Send(request);
 

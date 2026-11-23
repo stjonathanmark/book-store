@@ -1,9 +1,11 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
+using BookStore.Application.AbstractDto.Validators;
 using BookStore.Application.Data;
 using BookStore.Application.Paging;
 using BookStore.Domain.Books;
 using BookStore.Domain.Books.Entities;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -204,13 +206,20 @@ public static class GetAllBooks
     public class Response : MultiEntityResponse<Book>
     { }
 
-    public class Handler(IBookRepository bookRepository) : BaseHandler<Query, Response>
+    public class Validator : MultiEntityRequestValidator<Query, Response>
+    {
+        public Validator()
+        { }
+    }
+
+    public class Handler(IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>
     {
         private readonly IBookRepository bookRepo = bookRepository;
 
         public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
             => await HandleMultiEntityQueryAsync<Query, Response, Book>(
                 request,
+                validator,
                 HttpStatusCode.OK,
                 async (request) =>
                 {

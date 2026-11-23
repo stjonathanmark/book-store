@@ -4,8 +4,8 @@ using System.Text;
 
 namespace BookStore.Application.AbstractDto.Requests;
 
+//TODO: Remove all unused members when all application requirements have been met.
 public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
-
 {
     protected List<string> includes = [];
     protected Dictionary<string, OrderByDirection> orderBys = [];

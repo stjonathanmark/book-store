@@ -1,6 +1,7 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
 using BookStore.Application.Paging;
+using FluentValidation;
 using MediatR;
 using System.Net;
 
@@ -12,13 +13,14 @@ namespace BookStore.Application.Features
     {
         public abstract Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken);
 
-        public async Task<TSingleEntityResponse> HandleSingleEntityQueryAsync<TSingleEntityRequest, TSingleEntityResponse, TEntity, TId>(TSingleEntityRequest request, HttpStatusCode successfulHttpCode, string notFoundMessage, Func<TSingleEntityRequest, Task<TEntity?>> query)
+        public async Task<TSingleEntityResponse> HandleSingleEntityQueryAsync<TSingleEntityRequest, TSingleEntityResponse, TEntity, TId>(TSingleEntityRequest request, IValidator<TSingleEntityRequest> validator, HttpStatusCode successfulHttpCode, string notFoundMessage, Func<TSingleEntityRequest, Task<TEntity?>> query)
             where TId : IEquatable<TId>
             where TEntity : class
             where TSingleEntityRequest : SingleEntityRequest<TId, TSingleEntityResponse>
             where TSingleEntityResponse : SingleEntityResponse<TEntity>, new()
             => await HandleRequestAsync<TSingleEntityRequest, TSingleEntityResponse>(
                 request, 
+                validator,
                 successfulHttpCode, 
                 async (request) =>
                 {
@@ -38,18 +40,19 @@ namespace BookStore.Application.Features
                     };
                 });
 
-        public async Task<TMultiEntityResponse> HandleMultiEntityQueryAsync<TMultiEntityRequest, TMultiEntityResponse, TEntity>(TMultiEntityRequest request, HttpStatusCode successfulHttpCode, Func<TMultiEntityRequest, Task<(int, List<TEntity>)>> query)
+        public async Task<TMultiEntityResponse> HandleMultiEntityQueryAsync<TMultiEntityRequest, TMultiEntityResponse, TEntity>(TMultiEntityRequest request, IValidator<TMultiEntityRequest> validator, HttpStatusCode successfulHttpCode, Func<TMultiEntityRequest, Task<(int, List<TEntity>)>> query)
             where TEntity : class
             where TMultiEntityRequest : MultiEntityRequest<TMultiEntityResponse>
             where TMultiEntityResponse : MultiEntityResponse<TEntity>, new()
             => await HandleRequestAsync<TMultiEntityRequest, TMultiEntityResponse>(
                 request, 
+                validator,
                 successfulHttpCode, 
                 async (request) =>
                 {
-                    (int EntitiesFound, List<TEntity> Entities) result = await query(request);
+                    (int entitiesFound, List<TEntity> entities) = await query(request);
 
-                    var pagingInfo = new Pager(result.EntitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks);
+                    var pagingInfo = new Pager(entitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks);
 
                     if (request.PageNumber > pagingInfo.PageCount)
                         return new()
@@ -61,18 +64,19 @@ namespace BookStore.Application.Features
 
                     return new()
                     {
-                        Entities = result.Entities,
-                        PagingInfo = new Pager(result.EntitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks)
+                        Entities = entities,
+                        PagingInfo = pagingInfo
                     };
                 });
 
 
-        public async Task<TResponse> HandleSingleEntityCommandAsync<TSingleEntityRequest, TEntity, TId>(TSingleEntityRequest request, HttpStatusCode successfulHttpCode, string notFoundMessage, Func<TId, Task<TEntity?>> getEntityForCommand,  Func<TSingleEntityRequest, TEntity, Task> command)
+        public async Task<TResponse> HandleSingleEntityCommandAsync<TSingleEntityRequest, TEntity, TId>(TSingleEntityRequest request, IValidator<TSingleEntityRequest> validator, HttpStatusCode successfulHttpCode, string notFoundMessage, Func<TId, Task<TEntity?>> getEntityForCommand,  Func<TSingleEntityRequest, TEntity, Task> command)
             where TId : IEquatable<TId>
             where TEntity : class
             where TSingleEntityRequest : SingleEntityRequest<TId, TResponse>
             => await HandleRequestAsync<TSingleEntityRequest, TResponse>(
                 request, 
+                validator,
                 successfulHttpCode, 
                 async (request) =>
                 {
@@ -91,19 +95,39 @@ namespace BookStore.Application.Features
                     return new();
                 });
 
-        public async Task<TResponse> HandleCommandAsync(TRequest request, HttpStatusCode successfulHttpCode, Func<TRequest, Task<TResponse?>> command)
+        public async Task<TResponse> HandleCommandAsync(TRequest request, IValidator<TRequest> validator, HttpStatusCode successfulHttpCode, Func<TRequest, Task<TResponse?>> command)
             => await HandleRequestAsync(
                 request, 
+                validator,
                 successfulHttpCode, 
                 async (request) =>
                 {
                     return await command(request) ?? new();
                 });
 
-        private async Task<TBaseResponse> HandleRequestAsync<TBaseRequest, TBaseResponse>(TBaseRequest request, HttpStatusCode successfulHttpCode, Func<TBaseRequest, Task<TBaseResponse>> func)
+        private static async Task<TBaseResponse> HandleRequestAsync<TBaseRequest, TBaseResponse>(TBaseRequest request, IValidator<TBaseRequest> validator, HttpStatusCode successfulHttpCode, Func<TBaseRequest, Task<TBaseResponse>> func)
             where TBaseRequest : BaseRequest<TBaseResponse>
             where TBaseResponse : BaseResponse, new()
         {
+            var result = validator.Validate(request);
+
+            if (!result.IsValid)
+            {
+                var multipleErrorsExists = result.Errors.Count > 1;
+
+                var response = new TBaseResponse()
+                {
+                    HttpCode = (int)HttpStatusCode.BadRequest,
+                    Successful = false,
+                    Message = $"{(multipleErrorsExists ? "V" : "A v")}alidation error{(multipleErrorsExists ? "s have" : " has")} been found."
+                };
+
+                foreach (var error in result.Errors)
+                    response.Data.Add($"{error.PropertyName}-{error.ErrorCode}", error.ErrorMessage);
+
+                return response;
+            }
+
             try
             {
                 TBaseResponse response = await func(request);

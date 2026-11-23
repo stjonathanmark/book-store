@@ -1,7 +1,9 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
+using BookStore.Application.AbstractDto.Validators;
 using BookStore.Domain.Books;
 using BookStore.Domain.Books.Entities;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -17,15 +19,29 @@ public static class GetBook
     public class Response : SingleEntityResponse<Book>
     { }
 
-    public class Handler(IBookRepository bookRepository) : BaseHandler<Query, Response>
+    public class Validator : SingleEntityRequestValidator<Query, int, Response>
+    {
+        public override void CreateRulesForId()
+        {
+            RuleFor(q => q.EntityId)
+                .GreaterThan(0).WithMessage("Book ID is required and must be 1 or higher for retrieval.");
+        }
+    }
+
+    public class Handler(IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>
     {
         private readonly IBookRepository bookRepo = bookRepository;
 
         public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
-            => await HandleSingleEntityQueryAsync<Query, Response, Book, int>(request, HttpStatusCode.OK, $"Book with the ID of \"{request.EntityId}\" was not found.", async (request) =>
-            {
-                return await bookRepo.GetAsync(request.EntityId);
-            });
+            => await HandleSingleEntityQueryAsync<Query, Response, Book, int>(
+                request, 
+                validator, 
+                HttpStatusCode.OK, 
+                $"Book with the ID of \"{request.EntityId}\" was not found.", 
+                async (request) =>
+                {
+                    return await bookRepo.GetAsync(request.EntityId);
+                });
     }
 }
 
@@ -34,7 +50,7 @@ public static class GetBook
 public class GetBookController(ISender sender) : ControllerBase
 {
     [HttpGet("{entityId}")]
-    public async Task<IActionResult> GetAllBooks([FromRoute] GetBook.Query request)
+    public async Task<IActionResult> GetAllBooks([FromRoute(Name = "entityId")] GetBook.Query request)
     {
         var response = await sender.Send(request);
 
