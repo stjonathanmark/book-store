@@ -6,6 +6,7 @@ using BookStore.Domain.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace BookStore.Application.Features.Books.DeleteBook;
@@ -28,7 +29,7 @@ public static class DeleteBook
         }
     }
 
-    public class Handler(IUnitOfWork unitOfWork, IValidator<Command> validator) : BaseHandler<Command, Response>
+    public class Handler(ILogger<Handler> logger, IUnitOfWork unitOfWork, IValidator<Command> validator) : BaseHandler<Command, Response>(logger)
     {
         public IUnitOfWork uow = unitOfWork;
 
@@ -53,7 +54,7 @@ public static class DeleteBook
 public class DeleteBookController(ISender sender) : ControllerBase
 {
     [HttpDelete("{entityId}")]
-    public async Task<IActionResult> Delete([FromRoute(Name = "entityId")] DeleteBook.Command request)
+    public async Task<IActionResult> Delete([FromRoute] DeleteBook.Command request)
     {
         var response = await sender.Send(request);
 

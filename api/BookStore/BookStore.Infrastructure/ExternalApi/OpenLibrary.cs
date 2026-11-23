@@ -1,5 +1,6 @@
 ﻿using BookStore.Application.Features.Books.SearchOpenLibrary;
 using BookStore.Domain.Books;
+using BookStore.Domain.Utilities;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -17,33 +18,51 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
 
     public async Task<OpenLibraryResult> SearchAsync(string searchTerm, string searchBy, int pageNumber, int pageSize)
     {
-        EnsureSearchByAttributeIsAllowed(searchBy);
+        HttpResponseMessage? httpResponse = null;
 
-        HttpClient http = new()
+        try
         {
-            BaseAddress = new Uri(settings.ApiUrl)
-        };
+            EnsureSearchByAttributeIsAllowed(searchBy);
 
-        var httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize}");
+            HttpClient http = new()
+            {
+                BaseAddress = new Uri(settings.ApiUrl),
+                Timeout = new TimeSpan(0, 0, settings.SecondsBeforeTimeout),
+            };
 
-        httpResponse.EnsureSuccessStatusCode();
+            httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize}");
 
-        var json = await httpResponse.Content.ReadAsStringAsync();
+            httpResponse.EnsureSuccessStatusCode();
 
-        var jsonSettings = new JsonSerializerSettings()
+            var json = await httpResponse.Content.ReadAsStringAsync();
+
+            var jsonSettings = new JsonSerializerSettings()
+            {
+                ContractResolver = new LowerCaseUnderscoreContractResolver()
+            };
+
+            var openLibraryResult = JsonConvert.DeserializeObject<OpenLibraryResult>(json, jsonSettings);
+
+            var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
+
+            if (openLibKeys.Count > 0)
+                openLibraryResult?.Docs = openLibraryResult.Docs.FindAll(d => !openLibKeys.Contains(d.Key));
+
+            return openLibraryResult!;
+        }
+        catch (Exception ex)
         {
-            ContractResolver = new LowerCaseUnderscoreContractResolver()
-        };
+            var msg = (ex.InnerException is TimeoutException)
+                ? $"Request for Open Library search timed out, excceding the configured {settings.SecondsBeforeTimeout} seconds)."
+                : "Request to the Open Library API failed.";
 
-        var openLibraryResult = JsonConvert.DeserializeObject<OpenLibraryResult>(json, jsonSettings);
+            var appEx = new ApplicationException(msg, ex);
+            if (httpResponse is not null)
+                appEx.Data.Add("OpenLibraryHttpCode", (int)httpResponse.StatusCode);
 
-        var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
-
-        if (openLibKeys.Count > 0)
-            openLibraryResult?.Docs = openLibraryResult.Docs.FindAll(d => !openLibKeys.Contains(d.Key));
-
-        return openLibraryResult!;
-    }
+            throw appEx;
+        }
+    } 
 
     private void EnsureSearchByAttributeIsAllowed(string searchByAttribute)
     {
@@ -51,26 +70,9 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
         {
             var sb = new StringBuilder("Open Library can only be searched by ");
 
-            if (allowedSearchAttrs.Count == 1)
-                sb.Append($"{allowedSearchAttrs.First()}.");
-            else if (allowedSearchAttrs.Count == 2)
-                sb.Append($"{allowedSearchAttrs[0]} and {allowedSearchAttrs[0]}.");
-            else
-            {
-                var lastIdx = allowedSearchAttrs.Count - 1;
-                for (int i = 0; i < allowedSearchAttrs.Count; i++)
-                {
-                    var attrToAppend = (i > 0 && i < lastIdx
-                        ? ", "
-                        : i == lastIdx 
-                            ? ", and "
-                            : string.Empty) + $"{allowedSearchAttrs[i]}";
+            sb.Append(StringOperations.JoinWordsForSentence(allowedSearchAttrs, "and"));
 
-                    sb.Append(attrToAppend);
-                }
-
-                sb.Append('.');
-            }
+            sb.Append('.');
 
             throw new ApplicationException(sb.ToString()) 
             { 

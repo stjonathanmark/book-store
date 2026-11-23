@@ -3,11 +3,13 @@ using BookStore.Application.AbstractDto.Responses;
 using BookStore.Application.Paging;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Configuration;
 using System.Net;
 
 namespace BookStore.Application.Features
 {
-    public abstract class BaseHandler<TRequest, TResponse> : IRequestHandler<TRequest, TResponse>
+    public abstract class BaseHandler<TRequest, TResponse>(ILogger logger) : IRequestHandler<TRequest, TResponse>
         where TRequest : BaseRequest<TResponse>
         where TResponse : BaseResponse, new()
     {
@@ -105,34 +107,41 @@ namespace BookStore.Application.Features
                     return await command(request) ?? new();
                 });
 
-        private static async Task<TBaseResponse> HandleRequestAsync<TBaseRequest, TBaseResponse>(TBaseRequest request, IValidator<TBaseRequest> validator, HttpStatusCode successfulHttpCode, Func<TBaseRequest, Task<TBaseResponse>> func)
+        private async Task<TBaseResponse> HandleRequestAsync<TBaseRequest, TBaseResponse>(TBaseRequest request, IValidator<TBaseRequest> validator, HttpStatusCode successfulHttpCode, Func<TBaseRequest, Task<TBaseResponse>> func)
             where TBaseRequest : BaseRequest<TBaseResponse>
             where TBaseResponse : BaseResponse, new()
         {
-            var result = validator.Validate(request);
-
-            if (!result.IsValid)
-            {
-                var multipleErrorsExists = result.Errors.Count > 1;
-
-                var response = new TBaseResponse()
-                {
-                    HttpCode = (int)HttpStatusCode.BadRequest,
-                    Successful = false,
-                    Message = $"{(multipleErrorsExists ? "V" : "A v")}alidation error{(multipleErrorsExists ? "s have" : " has")} been found."
-                };
-
-                foreach (var error in result.Errors)
-                    response.Data.Add($"{error.PropertyName}-{error.ErrorCode}", error.ErrorMessage);
-
-                return response;
-            }
-
             try
             {
+                logger.LogInformation($"{request.Type} request handler has started.");
+                var result = validator.Validate(request);
+
+                if (!result.IsValid)
+                {
+                    var multipleErrorsExists = result.Errors.Count > 1;
+
+                    var validationErrRes = new TBaseResponse()
+                    {
+                        HttpCode = (int)HttpStatusCode.BadRequest,
+                        Successful = false,
+                        Message = $"{request.Type} request is not valid."
+                    };
+
+                    foreach (var error in result.Errors)
+                        validationErrRes.Data.Add($"{error.PropertyName}-{error.ErrorCode}", error.ErrorMessage);
+
+                    logger.LogError($"{validationErrRes.Message} Validation Errors: {{@Data}}", validationErrRes.Data);
+
+                    return validationErrRes;
+                }
+
                 TBaseResponse response = await func(request);
 
-                if (response.HttpCode != 0) return response;
+                if (response.HttpCode != 0)
+                {
+                    logger.LogError(response.Message);
+                    return response;
+                }
 
                 response.HttpCode = (int)successfulHttpCode;
                 response.Successful = true;
@@ -142,6 +151,8 @@ namespace BookStore.Application.Features
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, $"An exception has occurred in the {request.Type} request handler.");
+
                 var isAppEx = ex is ApplicationException;
 
                 return new()
@@ -150,6 +161,10 @@ namespace BookStore.Application.Features
                     Successful = false,
                     Message = isAppEx ? ex.Message : request.DefaultErrorMessage
                 };
+            }
+            finally
+            {
+                logger.LogInformation($"{request.Type} request handler has completed");
             }
         }
     }

@@ -8,6 +8,7 @@ using BookStore.Domain.Books.Entities;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace BookStore.Application.Features.Books.GetAllBooks;
@@ -34,6 +35,11 @@ public static class GetAllBooks
     [RequestType(Name = "Get All Books")]
     public class Query : MultiEntityRequest<Response>
     {
+        public Query()
+        {
+            AddOrderBy(ColumnNames.Title, OrderByDirection.Ascending);
+        }
+
         public string? Author { get; set; }
 
         public string? Title { get; set; }
@@ -212,7 +218,7 @@ public static class GetAllBooks
         { }
     }
 
-    public class Handler(IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>
+    public class Handler(ILogger<Handler> logger, IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>(logger)
     {
         private readonly IBookRepository bookRepo = bookRepository;
 

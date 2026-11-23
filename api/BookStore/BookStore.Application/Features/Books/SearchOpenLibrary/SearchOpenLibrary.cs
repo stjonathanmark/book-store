@@ -1,13 +1,13 @@
 ﻿using BookStore.Application.AbstractDto.Requests;
 using BookStore.Application.AbstractDto.Responses;
 using BookStore.Application.AbstractDto.Validators;
-using BookStore.Application.Paging;
 using BookStore.Domain.Books.Entities;
+using BookStore.Domain.Utilities;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace BookStore.Application.Features.Books.SearchOpenLibrary;
@@ -35,41 +35,12 @@ public static class SearchOpenLibrary
                 .NotEmpty().WithMessage("Search term is required.");
 
             RuleFor(q => q.SearchBy)
-                .NotEmpty().WithMessage("A search by is required.")
-                .Must(searchBy => allowedSearchBys.Contains(searchBy)).WithMessage(GetSearchByErrorMessage());
-        }
-
-        // TODO: Find a central location for this functionality that can be accessed anywhere it is needed in the application
-        private string GetSearchByErrorMessage()
-        {
-            var sb = new StringBuilder("Open Library can only be searched by ");
-
-            if (allowedSearchBys.Count == 1)
-                sb.Append($"{allowedSearchBys.First()}.");
-            else if (allowedSearchBys.Count == 2)
-                sb.Append($"{allowedSearchBys[0]} and {allowedSearchBys[0]}.");
-            else
-            {
-                var lastIdx = allowedSearchBys.Count - 1;
-                for (int i = 0; i < allowedSearchBys.Count; i++)
-                {
-                    var attrToAppend = (i > 0 && i < lastIdx
-                        ? ", "
-                        : i == lastIdx
-                            ? ", and "
-                            : string.Empty) + $"{allowedSearchBys[i]}";
-
-                    sb.Append(attrToAppend);
-                }
-
-                sb.Append('.');
-            }
-
-            return sb.ToString();
+                .NotEmpty().WithMessage("Search by is required.")
+                .Must(searchBy => allowedSearchBys.Contains(searchBy)).WithMessage($"Search by must be {StringOperations.JoinWordsForSentence(allowedSearchBys, "or")}.");
         }
     }
 
-    public class Handler(IOpenLibrary openLibrary, IValidator<Query> validator) : BaseHandler<Query, Response>
+    public class Handler(ILogger<Handler> logger, IOpenLibrary openLibrary, IValidator<Query> validator) : BaseHandler<Query, Response>(logger)
     {
         public override async Task<Response> Handle(Query request, CancellationToken cancellationToken)
            => await HandleMultiEntityQueryAsync<Query, Response, OpenLibraryBook>(

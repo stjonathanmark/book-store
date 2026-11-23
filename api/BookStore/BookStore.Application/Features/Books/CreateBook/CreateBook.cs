@@ -5,6 +5,7 @@ using BookStore.Domain.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace BookStore.Application.Features.Books.CreateBook;
@@ -53,7 +54,7 @@ public static class CreateBook
         }
     }
 
-    public class Handler(IUnitOfWork unitOfWork, IValidator<Command> validator) : BaseHandler<Command, Response>
+    public class Handler(ILogger<Handler> logger, IUnitOfWork unitOfWork, IValidator<Command> validator) : BaseHandler<Command, Response>(logger)
     {
         public IUnitOfWork uow = unitOfWork;
 

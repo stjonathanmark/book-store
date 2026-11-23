@@ -7,4 +7,6 @@ public class OpenLibraryOptions
     public string ApiUrl { get; set; } = string.Empty;
 
     public List<string> Fields { get; set; } = [];
+
+    public int SecondsBeforeTimeout { get; set; }
 }

@@ -6,6 +6,7 @@ using BookStore.Domain.Books.Entities;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace BookStore.Application.Features.Books.GetBook;
@@ -28,7 +29,7 @@ public static class GetBook
         }
     }
 
-    public class Handler(IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>
+    public class Handler(ILogger<Handler> logger, IBookRepository bookRepository, IValidator<Query> validator) : BaseHandler<Query, Response>(logger)
     {
         private readonly IBookRepository bookRepo = bookRepository;
 
@@ -50,7 +51,7 @@ public static class GetBook
 public class GetBookController(ISender sender) : ControllerBase
 {
     [HttpGet("{entityId}")]
-    public async Task<IActionResult> GetAllBooks([FromRoute(Name = "entityId")] GetBook.Query request)
+    public async Task<IActionResult> GetAllBooks([FromRoute] GetBook.Query request)
     {
         var response = await sender.Send(request);
 
