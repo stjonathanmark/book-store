@@ -502,6 +502,8 @@ $RECYCLE.BIN/
 
 # Dependencies
 /node_modules
+npm-debug.log
+yarn-error.log
 
 # Cordova
 /www
@@ -531,12 +533,15 @@ xcuserdata/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+!.vscode/mcp.json
+.history/*
 
 # Maven
 /target
 /log
 
 # Misc
+/.angular/cache
 /.sass-cache
 /connect.lock
 /coverage
@@ -547,6 +552,7 @@ testem.log
 /typings
 /reports
 /src/translations/template.*
+__screenshots__/
 # /src/environments/.env.*
 
 # System Files
