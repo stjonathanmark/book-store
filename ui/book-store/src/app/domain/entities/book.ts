@@ -12,4 +12,8 @@ export class Book extends BaseBook {
     genre: Genre | null = null
     price: number = 0;
     stock: number | null = null
+
+    get genreName(): string {
+        return "Genre Name";
+    }
 }

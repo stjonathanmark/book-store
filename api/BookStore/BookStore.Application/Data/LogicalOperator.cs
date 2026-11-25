@@ -4,6 +4,7 @@ public enum LogicalOperator
 {
     None,
     AND,
+    AND_NOT,
     OR,
     NOT
 }

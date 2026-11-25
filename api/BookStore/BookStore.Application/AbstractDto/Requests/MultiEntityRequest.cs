@@ -115,6 +115,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
             var logicalOp = logicalOperator switch
             {
                 LogicalOperator.AND => SearchOperators.And,
+                LogicalOperator.AND_NOT => SearchOperators.AndNot,
                 LogicalOperator.OR => SearchOperators.Or,
                 LogicalOperator.NOT => SearchOperators.Not,
                 _ => throw new NotSupportedException($"Logical operator '{logicalOperator}' is not supported.")

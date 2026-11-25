@@ -1,22 +1,14 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Book } from '../../../domain/entities/book';
-import { BOOK_SERVICE_TOKEN } from '../../../application/ports/book-service';
-import { OrderByDirection } from '../../../application/data/order-by-direction';
+import { Component } from '@angular/core';
+import { Footer } from '../../components/footer/footer';
+import { Header } from '../../components/header/header';
+import { Content } from '../../components/content/content';
 
 @Component({
   selector: 'app-home',
-  imports: [],
+  imports: [Header, Content, Footer],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home implements OnInit {
-  bookService = inject(BOOK_SERVICE_TOKEN);
-
-  books = signal(new Array<Book>);
-
-
-  async ngOnInit() {
-    const response = await this.bookService.getAll(null, null, 1, 2, 9);
-    this.books.set(response.entities);
-  }
+export class Home {
+  
 }

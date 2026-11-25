@@ -6,6 +6,8 @@ public static class SearchOperators
 
     public const string And = "AND";
 
+    public const string AndNot = "AND NOT";
+
     public const string Or = "OR";
 
     public const string Not = "NOT";
