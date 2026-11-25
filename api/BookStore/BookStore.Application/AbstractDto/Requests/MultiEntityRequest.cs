@@ -163,7 +163,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
         if (value is string stringValue)
         {
             if (isWildCardOpt)
-                filterBuilder.Append($"{columnName}{string.Format(comparisonOp, stringValue)}");
+                filterBuilder.Append($"{columnName}{string.Format(comparisonOp, stringValue.ToLower())}");
             else
                 filterBuilder.Append($"\"{stringValue}\"");
         }

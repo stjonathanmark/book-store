@@ -2,7 +2,6 @@
 using BookStore.Application.AbstractDto.Responses;
 using BookStore.Application.AbstractDto.Validators;
 using BookStore.Application.Data;
-using BookStore.Application.Paging;
 using BookStore.Domain.Books;
 using BookStore.Domain.Books.Entities;
 using FluentValidation;
@@ -233,30 +232,6 @@ public static class GetAllBooks
 
                     return (bookRepo.EntitiesFound, books);
                 });
-        //{
-        //    try
-        //    {
-        //        var books = await bookRepo.GetAsync(request.Filter, request.OrderBy, request.PageNumber, request.PageSize);
-
-        //        return new()
-        //        {
-        //            HttpCode = (int)HttpStatusCode.OK,
-        //            Entities = books,
-        //            Successful = true,
-        //            Message = request.DefaultSuccessMessage,
-        //            PagingInfo = new Pager(bookRepo.EntitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks)
-        //        };
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return new()
-        //        {
-        //            HttpCode = (int)HttpStatusCode.InternalServerError,
-        //            Successful = false,
-        //            Message = ex is ApplicationException ? ex.Message : request.DefaultErrorMessage
-        //        };
-        //    }
-        //}
     }
 }
 
@@ -265,7 +240,7 @@ public static class GetAllBooks
 public class GetAllBooksController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAllBooks(GetAllBooks.Query request)
+    public async Task<IActionResult> GetAllBooks([FromQuery] GetAllBooks.Query request)
     {
         var response = await sender.Send(request);
 

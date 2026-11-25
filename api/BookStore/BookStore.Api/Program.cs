@@ -9,15 +9,14 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var config = builder.Configuration;
 
-
-
-
 // Add services to the container.
 services.AddSerilog(opts =>
 {
     opts.ReadFrom.Configuration(config);
 });
 
+
+services.AddCors();
 
 services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -34,6 +33,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseCors();
 
 app.UseHttpsRedirection();
 

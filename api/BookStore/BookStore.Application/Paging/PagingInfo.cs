@@ -6,7 +6,7 @@ public class PagingInfo : IPagingInfo
 
     public virtual long? ItemCount { get; set; }
 
-    public virtual int MaxPages { get; set;  }
+    public virtual int MaxPageLinks{ get; set;  }
 
     public virtual int? NextPage { get; set; }
 

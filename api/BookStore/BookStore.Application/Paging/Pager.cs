@@ -51,7 +51,7 @@ public class Pager : IPagingInfo
 
     public int EndPage { get; private set; }
 
-    public int MaxPages { get; set; }
+    public int MaxPageLinks{ get; set; }
 
     public int? PrevPage
     {
@@ -97,7 +97,7 @@ public class Pager : IPagingInfo
 
         if (pageCount > 1)
         {
-            if (pageCount <= MaxPages)
+            if (pageCount <= MaxPageLinks)
             {
                 StartPage = 1;
                 EndPage = pageCount;
@@ -107,17 +107,17 @@ public class Pager : IPagingInfo
                 if (PageNumber < 1) PageNumber = 1;
                 else if (PageNumber > PageCount) PageNumber = pageCount;
 
-                int maxPagesBeforeCurrentPage = (int)Math.Floor(MaxPages / 2m);
-                int maxPagesAfterCurrentPage = (int)(MaxPages % 2 == 0 ? Math.Ceiling(MaxPages / 2m) : Math.Floor(MaxPages / 2m));
+                int maxPagesBeforeCurrentPage = (int)Math.Floor(MaxPageLinks/ 2m);
+                int maxPagesAfterCurrentPage = (int)(MaxPageLinks% 2 == 0 ? Math.Ceiling(MaxPageLinks/ 2m) : Math.Floor(MaxPageLinks/ 2m));
 
                 if (PageNumber <= maxPagesBeforeCurrentPage)
                 {
                     StartPage = 1;
-                    EndPage = MaxPages;
+                    EndPage = MaxPageLinks;
                 }
                 else if (PageNumber + maxPagesAfterCurrentPage > pageCount)
                 {
-                    StartPage = pageCount - (MaxPages - 1);
+                    StartPage = pageCount - (MaxPageLinks- 1);
                     EndPage = PageCount;
                 }
                 else
@@ -143,7 +143,7 @@ public class Pager : IPagingInfo
         this.itemCount = itemCount;
         this.pageSize = pageSize;
         PageNumber = pageNumber;
-        MaxPages = maxPages;
+        MaxPageLinks= maxPages;
         PageEntities();
     }
 
@@ -155,7 +155,7 @@ public class Pager : IPagingInfo
         pageCount = 0;
         StartPage = 0;
         EndPage = 0;
-        MaxPages = 0;
+        MaxPageLinks= 0;
         ShowFirst = false;
         ShowPrev = false;
         ShowNext = false;
@@ -175,7 +175,7 @@ public class Pager : IPagingInfo
         {
             EndPage = pager.EndPage,
             ItemCount = pager.ItemCount,
-            MaxPages = pager.MaxPages,
+            MaxPageLinks = pager.MaxPageLinks,
             NextPage = pager.NextPage,
             PageCount = pager.pageCount,
             PageNumber = pager.PageNumber,

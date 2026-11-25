@@ -54,9 +54,11 @@ namespace BookStore.Application.Features
                 {
                     (int entitiesFound, List<TEntity> entities) = await query(request);
 
-                    var pagingInfo = new Pager(entitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks);
+                    var pagingInfo = entitiesFound > 0 
+                        ? new Pager(entitiesFound, request.PageNumber!.Value, request.PageSize!.Value, request.MaximumNumberOfPageLinks) 
+                        : null;
 
-                    if (request.PageNumber > pagingInfo.PageCount)
+                    if (entitiesFound > 0 && request.PageNumber > pagingInfo!.PageCount)
                         return new()
                         {
                             HttpCode = (int)HttpStatusCode.BadRequest,

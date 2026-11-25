@@ -4,7 +4,7 @@ public interface IPagingInfo
 {
     int EndPage { get; }
     long? ItemCount { get; set; }
-    int MaxPages { get; }
+    int MaxPageLinks{ get; }
     int? NextPage { get; }
     int PageCount { get; }
     int? PageNumber { get; set; }
