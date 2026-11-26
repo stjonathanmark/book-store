@@ -40,6 +40,7 @@
                 Stock
                 <p-sortIcon field="stock" />
             </th>
+            <th>Actions</th>
         </tr>
     </ng-template>
     <ng-template #body let-book>
@@ -51,6 +52,9 @@
             <td>{{ book.genreName }}</td>
             <td>{{ book.price | currency:'USD' }}</td>
             <td>{{ book.stock }}</td>
+            <td>
+                <p-button (click)="startBookUpdate(book)">Update</p-button>
+            </td>
         </tr>
     </ng-template>
     <ng-template #emptymessage>
@@ -59,3 +63,50 @@
         </tr>
     </ng-template>
 </p-table>
+<div>
+    <p-dialog class="min-h-1/2" header="Update Book" (onHide)="endBookUpdate()" [modal]="true" [visible]="updateDialogVisible()">
+        <div class="grid grid-cols-2 gap-4">
+            <div class="grid-rows-4">
+                <div class="grid-cols-2 mb-3">
+                    <div class="font-bold text-right: pr-0.5">Title:</div>
+                    <div>{{ bookToUpdate()?.title }}</div>
+                </div>
+                <div class="grid-cols-2 mb-3">
+                    <div class="font-bold text-right: pr-0.5">Author(s):</div>
+                    <div>{{ bookToUpdate()?.author }}</div>
+                </div>
+                <div class="grid-cols-2 mb-3">
+                    <div class="font-bold text-right: pr-0.5">ISBN:</div>
+                    <div>{{ bookToUpdate()?.isbn }}</div>
+                </div>
+                <div class="grid-cols-2 mb-3">
+                    <div class="font-bold text-right: pr-0.5">Published Year:</div>
+                    <div>{{ bookToUpdate()?.publishedYear }}</div>
+                </div>
+            </div>
+            <form class="grid-rows-3" (submit)="submit($event)">
+                <div class="mb-3">
+                    <label class="block font-bold">Genre:</label>
+                    <p-select [options]="updateBookGenreOptions()" [formField]="$any(updateForm.genre)" />
+                    @if (genre.invalid()) {
+                        <small class="text-red-500 block">{{ genre.errors()[0].message }}</small>
+                    }
+                </div>
+                <div class="mb-3">
+                    <label class="block font-black">Price:</label>
+                    <p-input-number mode="currency" currency="USD" [formField]="$any(updateForm.price)" />
+                    @if (price.invalid()) {
+                        <small class="text-red-500 block">{{ price.errors()[0].message }}</small>
+                    }
+                </div>
+                <div class="mb-3">
+                    <label class="block font-bold">Stock:</label>
+                    <p-input-number [formField]="$any(updateForm.stock)" />
+                </div>
+                <div>
+                    <p-button [disabled]="updateForm().invalid()" type="submit">Update</p-button>
+                </div>
+            </form>
+        </div>
+    </p-dialog>
+</div>

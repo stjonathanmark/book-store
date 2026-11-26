@@ -3,13 +3,14 @@ import { Book } from "../../domain/entities/book";
 import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, GetGenreOptionsResponse, UpdateBookResponse } from "../dto/book-responses";
 import { OrderByDirection } from "../data/order-by-direction";
 import { FilterValue } from "../data/filterValue";
+import { Genre } from "../../domain/entities/genre";
 
 export interface BookService {
     create(book: Book): Promise<CreateBookResponse>;
     getAll(filters: Map<string, FilterValue> | null, orderBys: Map<string, OrderByDirection> | null, pageNumber: number, pageSize: number, maxPageLinks: number): Promise<GetBooksResponse>;
     getById(id: number): Promise<GetBookResponse>;
     getGenreOptions(): Promise<GetGenreOptionsResponse>;
-    update(id: number, request: any): Promise<UpdateBookResponse>;
+    update(id: number, genre: Genre, price: number, stock: number | null): Promise<UpdateBookResponse>;
     delete(id: number): Promise<DeleteBookResponse>;
 }
 

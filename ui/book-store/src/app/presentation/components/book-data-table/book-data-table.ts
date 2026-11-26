@@ -5,25 +5,51 @@ import { CommonModule } from '@angular/common';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { fromEvent } from 'rxjs';
 import { MessageService } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { form, FormField, min, required } from '@angular/forms/signals';
+import { UpdateBookData } from '../../../application/dto/update-book-data';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { SelectModule } from 'primeng/select';
+import { Option } from '../../../domain/entities/option';
+import { Button } from 'primeng/button';
+import { UpdateBookUseCase } from '../../../application/use-cases/update-book-use-case';
 
 @Component({
   selector: 'app-book-data-table',
-  imports: [CommonModule, TableModule],
+  imports: [CommonModule, TableModule, DialogModule, FormField, SelectModule, InputNumberModule, Button],
   templateUrl: './book-data-table.html',
   styleUrl: './book-data-table.css',
 })
 export class BookDataTable implements OnInit {
   private getBooks = inject(GetBooksUseCase);
-  private messageService = inject(MessageService)
+  private updateBook = inject(UpdateBookUseCase);
+  private messageService = inject(MessageService);
+
+  bookToUpdate = signal<Book | null>(null);
+  updateBookGenreOptions = signal<Array<Option>>([]);
+  updateDialogVisible = signal(false);
+  updateModel = signal<UpdateBookData>({ genre: null, price: 0, stock: null});
+  updateForm = form(this.updateModel, s => {
+    required(s.genre, { message: 'Genre is required.'});
+    min(s.price, 0.01, {message: 'Price must be $0.01 or higher.'});
+  });
 
   books = signal(new Array<Book>());
   loading = signal(false);
   message = signal("Before Selection");
   totalRecords = signal(0);
 
+  showUpdateDialog() {
+    this.updateDialogVisible.set(true);
+  }
+
+  hideUpdateDialog() {
+    this.updateDialogVisible.set(false);
+  }
 
   async ngOnInit() {
     this.addOnGenreChangeEventHandler();
+    this.updateBookGenreOptions.set(this.updateBook.getGenreOptions());
   }
 
   addOnGenreChangeEventHandler() {
@@ -58,5 +84,38 @@ export class BookDataTable implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  startBookUpdate(book: Book) {
+    this.bookToUpdate.set(book)
+    this.updateModel.set({ genre: book.genre, price: book.price, stock: book.stock });
+    this.updateDialogVisible.set(true);
+  }
+
+  endBookUpdate() {
+    this.bookToUpdate.set(null);
+    this.updateModel.set({ genre: null, price: 0, stock: null });
+    this.updateDialogVisible.set(false);
+  }
+
+  async submit(evt: SubmitEvent) {
+    evt.preventDefault();
+    try
+    {
+      await this.updateBook.execute(this.bookToUpdate()?.id!, this.updateForm().value());
+      this.updateDialogVisible.set(false);
+      this.books.set(await this.getBooks.execute());
+      this.messageService.add({ severity: 'success', summary: 'Book Updated', detail: this.updateBook.successMessage });
+    } catch (err: any) {
+      this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.message });
+    }
+  }
+
+  get price() {
+    return this.updateForm.price();
+  }
+
+  get genre() {
+    return this.updateForm.genre();
   }
 }

@@ -6,6 +6,7 @@ import { HttpClient } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
 import { OrderByDirection } from "../../application/data/order-by-direction";
 import { FilterValue } from "../../application/data/filterValue";
+import { Genre } from "../../domain/entities/genre";
 
 @Injectable({
     providedIn: "root"
@@ -33,8 +34,8 @@ export class BookHttpService implements BookService {
         return await firstValueFrom(this.http.get<GetGenreOptionsResponse>(`/api/books/options/genres`));
     }
 
-    async update(id: number, updatedData: any): Promise<UpdateBookResponse> {
-        return await firstValueFrom(this.http.put<UpdateBookResponse>(`/api/books/${id}`, updatedData));
+    async update(id: number, genre: Genre, price: number, stock: number | null): Promise<UpdateBookResponse> {
+        return await firstValueFrom(this.http.put<UpdateBookResponse>(`/api/books/${id}`, { genre, price, stock }));
     }
 
     async delete(id: number): Promise<DeleteBookResponse> {
