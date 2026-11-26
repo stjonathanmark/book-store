@@ -1,10 +1,11 @@
 import { Book } from "../../domain/entities/book";
 import { BookService } from "../../application/ports/book-service";
-import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, UpdateBookResponse } from "../../application/dto/book-responses";
+import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, GetGenreOptionsResponse, UpdateBookResponse } from "../../application/dto/book-responses";
 import { inject, Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
 import { OrderByDirection } from "../../application/data/order-by-direction";
+import { FilterValue } from "../../application/data/filterValue";
 
 @Injectable({
     providedIn: "root"
@@ -16,9 +17,9 @@ export class BookHttpService implements BookService {
         return await firstValueFrom(this.http.post<CreateBookResponse>("/api/books", { book: entity }));
     }
 
-    async getAll(filters: Map<string, any> | null, orderBys: Map<string, OrderByDirection> | null, pageNumber: number, pageSize: number, maxPageLinks: number): Promise<GetBooksResponse> {
+    async getAll(filters: Map<string, FilterValue> | null, orderBys: Map<string, OrderByDirection> | null, pageNumber: number, pageSize: number, maxPageLinks: number): Promise<GetBooksResponse> {
         var queryString = `PageNumber=${pageNumber}&PageSize=${pageSize}&MaximumNumberOfPageLinks=${maxPageLinks}`;
-        filters?.forEach((val, key) => queryString += `&${key}=${val}`);
+        filters?.forEach((val, key) => queryString += `&${key}=${val.value}&FilterOperators[${key}]=${val.operator}`);
         orderBys?.forEach((val, key) => queryString += `&OrderBys[${key}]=${val}`);
 
         return await firstValueFrom(this.http.get<GetBooksResponse>(`/api/books?${queryString}`));
@@ -26,6 +27,10 @@ export class BookHttpService implements BookService {
     
     async getById(id: number): Promise<GetBookResponse> {
         return await firstValueFrom(this.http.get<GetBookResponse>(`/api/books/${id}`));
+    }
+
+    async getGenreOptions(): Promise<GetGenreOptionsResponse> {
+        return await firstValueFrom(this.http.get<GetGenreOptionsResponse>(`/api/books/options/genres`));
     }
 
     async update(id: number, updatedData: any): Promise<UpdateBookResponse> {

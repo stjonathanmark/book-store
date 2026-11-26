@@ -6,6 +6,7 @@ import { BOOK_SERVICE_TOKEN } from './application/ports/book-service';
 import { BookHttpService } from './infrustructure/adapters/book-http-service';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
+import { MessageService } from 'primeng/api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
         preset: Aura
       }
     }),
+    MessageService,
     { provide: BOOK_SERVICE_TOKEN, useClass: BookHttpService }
   ]
 };

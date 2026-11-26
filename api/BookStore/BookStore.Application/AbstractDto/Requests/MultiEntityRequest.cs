@@ -1,4 +1,6 @@
 ﻿using BookStore.Application.Data;
+using BookStore.Domain.Books.Entities;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.Collections;
 using System.Text;
 
@@ -19,6 +21,8 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
     public string OrderBy => orderBys.Count > 0 ? string.Join(", ", orderBys.Select(o => $"{o.Key} {o.Value}")) : string.Empty;
 
     public Dictionary<string, OrderByDirection> OrderBys { get => orderBys; set => orderBys = value; }
+
+    public Dictionary<string, string> FilterOperators { get; set; } = [];
 
     public List<string> Filters { get => filters; set => filters = value; }
 
@@ -110,7 +114,7 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
         var filterBuilder = new StringBuilder(filters.Count > 0 ? " " : string.Empty);
 
         // Append logical operator if needed
-        if (filters.Count > 0 && logicalOperator != LogicalOperator.None)
+        if (logicalOperator != LogicalOperator.None)
         {
             var logicalOp = logicalOperator switch
             {
@@ -277,6 +281,20 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
     }
 
     #endregion
+
+    protected ComparisonOperator GetComparisonOperator(string operatorName)
+    {
+        return operatorName switch
+        {
+            "startsWith" => ComparisonOperator.StarsWith,
+            "contains" => ComparisonOperator.Like,
+            "endsWith" => ComparisonOperator.EndsWith,
+            "equals" => ComparisonOperator.Equal,
+            "notEquals" => ComparisonOperator.NotEqual,
+            "notContains" => ComparisonOperator.Like,
+            _ => ComparisonOperator.Like
+        };
+    }
 
     public virtual string GetQueryString()
     {

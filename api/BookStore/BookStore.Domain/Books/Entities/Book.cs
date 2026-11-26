@@ -14,6 +14,8 @@ public class Book : BaseBook
 
     public Genre Genre { get; set; }
 
+    public string GenreName => Genre.ToString();
+
     public string? CoverUrl { get; set; }
 
     public decimal Price { get; set; }

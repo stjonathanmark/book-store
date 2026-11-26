@@ -1,0 +1,61 @@
+<p-table class="min-w-full" 
+    [value]="books()" 
+    [lazy]="true" 
+    [totalRecords]="totalRecords()" 
+    [paginator]="true" 
+    [rows]="1" 
+    [rowsPerPageOptions]="[1, 2, 3]"
+    [loading]="loading()"
+    dataKey="id"
+
+    (onLazyLoad)="lazyLoadData($event)">
+
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="title">
+                Title
+                <p-sortIcon field="title" />
+            </th>
+            <th pSortableColumn="author">
+                Author
+                <p-sortIcon field="author" />
+            </th>
+            <th pSortableColumn="isbn">
+                ISBN
+                <p-sortIcon field="isbn" />
+            </th>
+            <th pSortableColumn="publishedYear">
+                Published Year
+                <p-sortIcon field="publishedYear" />
+            </th>
+            <th pSortableColumn="genre">
+                Genre
+                <p-sortIcon field="genre" />
+            </th>
+            <th pSortableColumn="price">
+                Price
+                <p-sortIcon field="price" />
+            </th>
+            <th pSortableColumn="stock">
+                Stock
+                <p-sortIcon field="stock" />
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-book>
+        <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.isbn }}</td>
+            <td>{{ book.publishedYear }}</td>
+            <td>{{ book.genreName }}</td>
+            <td>{{ book.price | currency:'USD' }}</td>
+            <td>{{ book.stock }}</td>
+        </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+        <tr>
+            <td colspan="7">No Books Found</td>
+        </tr>
+    </ng-template>
+</p-table>

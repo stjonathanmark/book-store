@@ -1,12 +1,14 @@
 import { InjectionToken } from "@angular/core";
 import { Book } from "../../domain/entities/book";
-import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, UpdateBookResponse } from "../dto/book-responses";
+import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, GetGenreOptionsResponse, UpdateBookResponse } from "../dto/book-responses";
 import { OrderByDirection } from "../data/order-by-direction";
+import { FilterValue } from "../data/filterValue";
 
 export interface BookService {
     create(book: Book): Promise<CreateBookResponse>;
-    getAll(filters: Map<string, any> | null, orderBys: Map<string, OrderByDirection> | null, pageNumber: number, pageSize: number, maxPageLinks: number): Promise<GetBooksResponse>;
+    getAll(filters: Map<string, FilterValue> | null, orderBys: Map<string, OrderByDirection> | null, pageNumber: number, pageSize: number, maxPageLinks: number): Promise<GetBooksResponse>;
     getById(id: number): Promise<GetBookResponse>;
+    getGenreOptions(): Promise<GetGenreOptionsResponse>;
     update(id: number, request: any): Promise<UpdateBookResponse>;
     delete(id: number): Promise<DeleteBookResponse>;
 }

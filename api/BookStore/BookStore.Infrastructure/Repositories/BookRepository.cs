@@ -12,6 +12,21 @@ public class BookRepository : BaseRepository<Book, int>, IBookRepository
         : base(context)
     { }
 
+    public async Task<List<GenreOption>> GetGenreOptionsAsync()
+    {
+        return await context.Database.SqlQuery<GenreOption>($"""
+            SELECT 
+                COUNT(*) AS NumberOfBooksInGenre, 
+                Genre 
+            FROM 
+                Books 
+            GROUP BY 
+                Genre
+            ORDER BY
+                Genre;
+            """).ToListAsync();
+    }
+
     public async Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy)
     {
         var query = searchBy switch

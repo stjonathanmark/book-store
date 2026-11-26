@@ -18,9 +18,9 @@ public static class SearchOperators
 
     public const string Like = ".ToLower().Contains(\"{0}\")";
 
-    public const string StartsWith = "ToLower().StartsWith(\"{0}\")";
+    public const string StartsWith = ".ToLower().StartsWith(\"{0}\")";
 
-    public const string EndsWith = "ToLower().EndsWith(\"{0}\")";
+    public const string EndsWith = ".ToLower().EndsWith(\"{0}\")";
 
     public const string Between = "BETWEEN";
 

@@ -1,5 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
+import { GetGenreOptionsUseCase } from '../../../application/use-cases/get-genre-options-use-case';
+import { Option } from '../../../domain/entities/option';
 
 @Component({
   selector: 'app-header',
@@ -8,13 +10,12 @@ import { SelectChangeEvent, SelectModule } from 'primeng/select';
   styleUrl: './header.css',
 })
 export class Header implements OnInit {
-  values = signal(new Array<{ name: string, code: string }>);
+  getGenreOptions = inject(GetGenreOptionsUseCase);
+  genreOptions = signal(new Array<Option>);
 
-  ngOnInit() {
-    this.values.set([
-      { name: 'Value 1', code: 'Value One' },
-      { name: 'Value 2', code: "Value Two" }
-    ]);
+  async ngOnInit() {
+    const options = await this.getGenreOptions.execute();
+    this.genreOptions.set(options)
   }
 
   onGenreChange(evt: SelectChangeEvent) {

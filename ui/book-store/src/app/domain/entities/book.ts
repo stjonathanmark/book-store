@@ -6,14 +6,12 @@ export class Book extends BaseBook {
     openLibraryKey: string = "";
     isbn: string = "";
     author: string = "";
-    publishedYear: number | null = null
+    publishedYear: number | null = null;
     coverUrl: string = "";
 
-    genre: Genre | null = null
+    genre: Genre | null = null;
     price: number = 0;
-    stock: number | null = null
+    stock: number | null = null;
 
-    get genreName(): string {
-        return "Genre Name";
-    }
+    genreName: string = "";
 }

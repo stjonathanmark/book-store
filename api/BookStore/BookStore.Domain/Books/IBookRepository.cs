@@ -5,5 +5,7 @@ namespace BookStore.Domain.Books;
 
 public interface IBookRepository : IBaseRepository<Book, int>
 {
+    Task<List<GenreOption>> GetGenreOptionsAsync();
+
     Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy);
 }
