@@ -14,15 +14,19 @@ import { Option } from '../../../domain/entities/option';
 import { ButtonModule } from 'primeng/button';
 import { UpdateBookUseCase } from '../../../application/use-cases/update-book-use-case';
 import { DeleteBookUseCase } from '../../../application/use-cases/delete-book-use-case';
+import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @Component({
   selector: 'app-book-data-table',
-  imports: [CommonModule, TableModule, DialogModule, FormField, SelectModule, InputNumberModule, ButtonModule],
+  imports: [CommonModule, TableModule, DialogModule, FormField, SelectModule, InputNumberModule, ButtonModule, MessageModule, SkeletonModule],
   providers: [],
   templateUrl: './book-data-table.html',
   styleUrl: './book-data-table.css',
 })
 export class BookDataTable implements OnInit {
+  sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
   private getBooks = inject(GetBooksUseCase);
   private updateBook = inject(UpdateBookUseCase);
   private deleteBook = inject(DeleteBookUseCase);
@@ -40,7 +44,7 @@ export class BookDataTable implements OnInit {
 
   books = signal(new Array<Book>());
   loading = signal(false);
-  message = signal("Before Selection");
+  loadingMessage = signal('first');
   totalRecords = signal(0);
 
   showUpdateDialog() {
@@ -58,7 +62,9 @@ export class BookDataTable implements OnInit {
 
   addOnGenreChangeEventHandler() {
     fromEvent(window, 'onGenreChange').subscribe(async (evt) => {
+      console.log('Filtering by Genre')
       try {
+        this.loadingMessage.set('Filtering books by Genre. Please wait.')
         this.loading.set(true);
         this.getBooks.applyGenreFilter((<any>evt).detail);
         this.books.set(await this.getBooks.execute());
@@ -66,13 +72,18 @@ export class BookDataTable implements OnInit {
       } catch(err: any) {
         this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
       } finally {
+        await this.sleep(3000);
         this.loading.set(false);
+        this.loadingMessage.set('');
       }
     });
   }
 
   async lazyLoadData(evt: TableLazyLoadEvent) {
+    console.log('Lazy Loading')
     try {
+      let msg = this.loadingMessage() == "first" ? "Initializing and loading books. Please wait." : "Paging and/or sorting books. Please wait.";
+      this.loadingMessage.set(msg)
       this.loading.set(true)
 
       this.getBooks.setupPaging(evt.first, evt.rows);
@@ -87,6 +98,7 @@ export class BookDataTable implements OnInit {
         this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
     } finally {
       this.loading.set(false);
+      this.loadingMessage.set('');
     }
   }
 
@@ -103,6 +115,7 @@ export class BookDataTable implements OnInit {
   }
 
   confirmDeleteBook(evt: PointerEvent, book: Book) {
+    console.log('Deleting Book')
     this.confirmationService.confirm({
       target: evt.target as EventTarget,
       header: 'Deleting Book',
@@ -120,6 +133,8 @@ export class BookDataTable implements OnInit {
       },
       accept: async () => {
         try {
+          this.loadingMessage.set('Deleting book. Please wait.');
+          this.loading.set(true);
           await this.deleteBook.execute(book.id);
           this.emitStateChangedEvent();
           this.getBooks.pageNumber = 1;
@@ -128,6 +143,9 @@ export class BookDataTable implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'Book Deleted', detail: this.deleteBook.successMessage, life: 30000 });
         } catch(err: any) {
           this.messageService.add({ severity: 'danger', summary: 'Book Deletion Error', detail: err.message, life: 30000 });
+        } finally {
+          this.loading.set(false);
+          this.loadingMessage.set('');
         }
       },
       reject: () => {
@@ -138,8 +156,11 @@ export class BookDataTable implements OnInit {
 
   async submit(evt: SubmitEvent) {
     evt.preventDefault();
+    console.log('Updating Book');
     try
     {
+      this.loadingMessage.set('Updating book. Please wait.');
+      this.loading.set(true);
       await this.updateBook.execute(this.bookToUpdate()?.id!, this.updateForm().value());
       this.updateDialogVisible.set(false);
       this.emitStateChangedEvent();
@@ -148,6 +169,9 @@ export class BookDataTable implements OnInit {
       this.messageService.add({ severity: 'success', summary: 'Book Updated', detail: this.updateBook.successMessage, life: 30000 });
     } catch (err: any) {
       this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.message, life: 30000 });
+    } finally {
+      this.loading.set(false);
+      this.loadingMessage.set('');
     }
   }
 
