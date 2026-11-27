@@ -53,7 +53,8 @@
             <td>{{ book.price | currency:'USD' }}</td>
             <td>{{ book.stock }}</td>
             <td>
-                <p-button (click)="startBookUpdate(book)">Update</p-button>
+                <p-button (click)="startBookUpdate(book)">Update</p-button> &nbsp;
+                <p-button severity="danger" (click)="confirmDeleteBook($event, book)">Delete</p-button>
             </td>
         </tr>
     </ng-template>

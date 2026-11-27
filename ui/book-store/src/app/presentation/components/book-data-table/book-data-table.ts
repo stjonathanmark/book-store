@@ -4,26 +4,30 @@ import { Book } from '../../../domain/entities/book';
 import { CommonModule } from '@angular/common';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { fromEvent } from 'rxjs';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { form, FormField, min, required } from '@angular/forms/signals';
 import { UpdateBookData } from '../../../application/dto/update-book-data';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { Option } from '../../../domain/entities/option';
-import { Button } from 'primeng/button';
+import { ButtonModule } from 'primeng/button';
 import { UpdateBookUseCase } from '../../../application/use-cases/update-book-use-case';
+import { DeleteBookUseCase } from '../../../application/use-cases/delete-book-use-case';
 
 @Component({
   selector: 'app-book-data-table',
-  imports: [CommonModule, TableModule, DialogModule, FormField, SelectModule, InputNumberModule, Button],
+  imports: [CommonModule, TableModule, DialogModule, FormField, SelectModule, InputNumberModule, ButtonModule],
+  providers: [],
   templateUrl: './book-data-table.html',
   styleUrl: './book-data-table.css',
 })
 export class BookDataTable implements OnInit {
   private getBooks = inject(GetBooksUseCase);
   private updateBook = inject(UpdateBookUseCase);
+  private deleteBook = inject(DeleteBookUseCase);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService)
 
   bookToUpdate = signal<Book | null>(null);
   updateBookGenreOptions = signal<Array<Option>>([]);
@@ -60,7 +64,7 @@ export class BookDataTable implements OnInit {
         this.books.set(await this.getBooks.execute());
         this.totalRecords.set(this.getBooks.itemCount);
       } catch(err: any) {
-        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000, key: 'top-right' });
+        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
       } finally {
         this.loading.set(false);
       }
@@ -80,7 +84,7 @@ export class BookDataTable implements OnInit {
 
       this.totalRecords.set(this.getBooks.itemCount);
     } catch(err: any) {
-        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000, key: 'top-right' });
+        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
     } finally {
       this.loading.set(false);
     }
@@ -98,16 +102,52 @@ export class BookDataTable implements OnInit {
     this.updateDialogVisible.set(false);
   }
 
+  confirmDeleteBook(evt: PointerEvent, book: Book) {
+    this.confirmationService.confirm({
+      target: evt.target as EventTarget,
+      header: 'Deleting Book',
+      message: `Are you sure you want to delete \'${book.title}\'?`,
+      rejectLabel: 'Cancel',
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true
+      },
+      acceptLabel: 'Delete',
+      acceptButtonProps: {
+        label: 'Delete',
+        serverity: 'danger'
+      },
+      accept: async () => {
+        try {
+          await this.deleteBook.execute(book.id);
+          this.emitStateChangedEvent();
+          this.getBooks.pageNumber = 1;
+          this.books.set(await this.getBooks.execute());
+          this.totalRecords.set(this.getBooks.itemCount);
+          this.messageService.add({ severity: 'success', summary: 'Book Deleted', detail: this.deleteBook.successMessage, life: 30000 });
+        } catch(err: any) {
+          this.messageService.add({ severity: 'danger', summary: 'Book Deletion Error', detail: err.message, life: 30000 });
+        }
+      },
+      reject: () => {
+        this.messageService.add({ severity: 'info', summary: 'Book Deleteion Cancelled', detail: `The deletion of book \'${book.title}\' was cancelled.`, life: 30000 });
+      }
+    })
+  }
+
   async submit(evt: SubmitEvent) {
     evt.preventDefault();
     try
     {
       await this.updateBook.execute(this.bookToUpdate()?.id!, this.updateForm().value());
       this.updateDialogVisible.set(false);
+      this.emitStateChangedEvent();
       this.books.set(await this.getBooks.execute());
-      this.messageService.add({ severity: 'success', summary: 'Book Updated', detail: this.updateBook.successMessage });
+      this.totalRecords.set(this.getBooks.itemCount);
+      this.messageService.add({ severity: 'success', summary: 'Book Updated', detail: this.updateBook.successMessage, life: 30000 });
     } catch (err: any) {
-      this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.message });
+      this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.message, life: 30000 });
     }
   }
 
@@ -117,5 +157,11 @@ export class BookDataTable implements OnInit {
 
   get genre() {
     return this.updateForm.genre();
+  }
+
+  emitStateChangedEvent() {
+    var event = new CustomEvent<string>("onStateChanged");
+    this.getBooks.clearFilters();
+    dispatchEvent(event);
   }
 }

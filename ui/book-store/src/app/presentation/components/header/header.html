@@ -3,6 +3,6 @@
         <h1 class="font-bold text-3xl">Book Store</h1>
     </div>
     <div class="text-center">
-       <label class="font-bold text-2xl">Genre:</label> &nbsp;&nbsp;&nbsp; <p-select [options]="genreOptions()" placeholder="Select a Genre" optionLabel="label" optionValue="value" (onChange)="onGenreChange($event)" />
+       <label class="font-bold text-2xl">Genre:</label> &nbsp;&nbsp;&nbsp; <p-select [options]="genreOptions()" [(ngModel)]="selectedValue" placeholder="Select a Genre" optionLabel="label" optionValue="value" (onChange)="onGenreChange($event)" />
     </div>
 </header>
