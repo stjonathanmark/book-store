@@ -1,22 +1,16 @@
 ﻿using BookStore.Application.Data;
-using BookStore.Domain.Books.Entities;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.Collections;
 using System.Text;
 
 namespace BookStore.Application.AbstractDto.Requests;
 
-//TODO: Remove all unused members when all application requirements have been met.
 public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
 {
-    protected List<string> includes = [];
     protected Dictionary<string, OrderByDirection> orderBys = [];
     protected List<string> filters = [];
     protected bool allParenthesisClosed = true;
     protected int numberOfOpenParenthesis = 0;
     protected int maximumNumberOfPageLinks = 9;
-
-    public IEnumerable<string> Includes => includes;
 
     public string OrderBy => orderBys.Count > 0 ? string.Join(", ", orderBys.Select(o => $"{o.Key} {o.Value}")) : string.Empty;
 
@@ -39,39 +33,6 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
     public int? Take => IsPagingEnabled ? PageSize : null;
 
     public int MaximumNumberOfPageLinks { get => maximumNumberOfPageLinks; set => maximumNumberOfPageLinks = (value % 2 == 0) ? value - 1 : value; }
-
-    public int MedianPage
-    {
-        get
-        {
-            if (maximumNumberOfPageLinks == 0)
-                return 0;
-
-            return (int)Math.Ceiling(maximumNumberOfPageLinks / 2.0);
-        }
-    }
-
-    #region Loading Related Data
-
-    public void AddInclude(string include)
-    {
-        if (!includes.Contains(include))
-        {
-            includes.Add(include);
-        }
-    }
-
-    public void RemoveInclude(string include)
-    {
-        includes.Remove(include);
-    }
-
-    public void ClearIncludes()
-    {
-        includes.Clear();
-    }
-
-    #endregion
 
     #region Ordering Data
 
@@ -294,32 +255,5 @@ public abstract class MultiEntityRequest<TResponse> : BaseRequest<TResponse>
             "notContains" => ComparisonOperator.Like,
             _ => ComparisonOperator.Like
         };
-    }
-
-    public virtual string GetQueryString()
-    {
-        var sb = new StringBuilder("?");
-        var first = true;
-
-        foreach (var orderBy in orderBys)
-        {
-            sb.Append($"{Ampersand(first)}OrderBys[{orderBy.Key}]={orderBy.Value}");
-            first = false;
-        }
-
-        for (var i = 0; i < includes.Count; i++)
-        {
-            sb.Append($"{Ampersand(first)}Includes[{i}]={includes[i]}");
-            first = false;
-        }
-
-        sb.Append(IsPagingEnabled ? $"{Ampersand(first)}PageNumber={PageNumber}&PageSize={PageSize}&MaximumNumberOfPageLinks={maximumNumberOfPageLinks}" : string.Empty);
-
-        return sb.Length > 1  ? sb.ToString() : string.Empty;
-    }
-
-    protected string Ampersand(bool first)
-    {
-        return first ? string.Empty : "&";
     }
 }
