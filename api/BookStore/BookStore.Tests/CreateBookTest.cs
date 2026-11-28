@@ -63,8 +63,8 @@ namespace BookStore.Tests
             Assert.AreEqual(exceptionMsg, response.Message); ;
         }
 
-        [TestMethod(DisplayName = "Response message is default error message for non application exception.")]
-        public async Task ResponseMessageIsDefaultErrorMessageForNonApplictionException()
+        [TestMethod(DisplayName = "Response message is the default error message for non application exception.")]
+        public async Task ResponseMessageIsTheDefaultErrorMessageForNonApplictionException()
         {
             var exceptionMsg = "Exception message for testing purposes.";
             var createBookHandler = GetHandlerThatAlwaysThrowsNonApplicationException(exceptionMsg);
@@ -105,6 +105,17 @@ namespace BookStore.Tests
             var response = await createBookHandler.Handle(new() { Book = new Book() }, new CancellationToken());
 
             Assert.AreEqual((int)HttpStatusCode.Created, response.HttpCode);
+        }
+
+        [TestMethod(DisplayName = "Response message is the default success message with no validation errors or exceptions thrown")]
+        public async Task ResponseMessageisTheDefaultSuccessMessageNoValidationErrorsOrExceptionsThrown()
+        {
+            var createBookHandler = GetHandlerWithNoValidationErrorsOrExceptions();
+
+            var request = new CreateBook.Command() { Book = new Book() };
+            var response = await createBookHandler.Handle(request, new CancellationToken());
+
+            Assert.AreEqual(request.DefaultSuccessMessage, response.Message);
         }
 
         private CreateBook.Handler GetHandlerThatAlwaysFailsValidation()
