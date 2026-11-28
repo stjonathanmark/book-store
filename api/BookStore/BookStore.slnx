@@ -3,4 +3,5 @@
   <Project Path="BookStore.Application/BookStore.Application.csproj" />
   <Project Path="BookStore.Domain/BookStore.Domain.csproj" />
   <Project Path="BookStore.Infrastructure/BookStore.Infrastructure.csproj" />
+  <Project Path="BookStore.Tests/BookStore.Tests.csproj" Id="9849435b-dbb7-4f1b-b6b9-246b7e2d435c" />
 </Solution>
