@@ -21,6 +21,7 @@ public static class DependencyInjection
             opts.UseSqlite(config.GetConnectionString("DefaultConnection"));
         });
 
+        services.AddHttpClient<IOpenLibrary>();
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IOpenLibrary, OpenLibrary>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

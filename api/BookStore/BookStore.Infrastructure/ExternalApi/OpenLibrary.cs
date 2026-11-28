@@ -10,8 +10,9 @@ using System.Text.RegularExpressions;
 
 namespace BookStore.Infrastructure.ExternalApi;
 
-public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository bookRepository) : IOpenLibrary
+public class OpenLibrary(IOptions<OpenLibraryOptions> options, HttpClient httpClient, IBookRepository bookRepository) : IOpenLibrary
 {
+    private readonly HttpClient http = httpClient;
     private readonly OpenLibraryOptions settings = options.Value;
     private readonly IBookRepository bookRepo = bookRepository;
     private readonly List<string> allowedSearchAttrs = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
@@ -26,11 +27,8 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
 
             var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
 
-            HttpClient http = new()
-            {
-                BaseAddress = new Uri(settings.ApiUrl),
-                Timeout = new TimeSpan(0, 0, settings.SecondsBeforeTimeout),
-            };
+            http.BaseAddress = new Uri(settings.ApiUrl);
+            http.Timeout = new TimeSpan(0, 0, settings.SecondsBeforeTimeout);
 
             httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize + openLibKeys.Count}");
 
