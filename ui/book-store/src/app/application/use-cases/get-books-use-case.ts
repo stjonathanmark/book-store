@@ -3,24 +3,18 @@ import { BOOK_SERVICE_TOKEN } from "../ports/book-service";import { OrderByDirec
 import { FilterValue } from "../data/filterValue";
 import { FilterMetadata } from "primeng/api";
 import { Genre } from "../../domain/entities/genre";
+import { BasePagingUseCase } from "./base-paging-use-case";
 
 @Injectable({
     providedIn: "root"
 })
-export class GetBooksUseCase {
+export class GetBooksUseCase extends BasePagingUseCase {
     bookService = inject(BOOK_SERVICE_TOKEN);
 
     private filters = new Map<string, FilterValue>();
     private orderBys = new Map<string, OrderByDirection>();
 
-    pageNumber: number = 1;
-    pageSize: number = 1;
     maxPageLinks: number = 9;
-
-    showPageLinks: boolean = false;
-    firstPageLink: number | undefined = undefined;
-    numberOfPageLinksToDisplay: number = 0;
-    itemCount: number = 0;
 
     applyGenreFilter(genre: Genre) {
         this.clearFilters();
@@ -60,34 +54,14 @@ export class GetBooksUseCase {
     clearOrderBys() {
         this.orderBys.clear();
     }
-
-    getNewPageNumber(skippedRows: number) {
-        this.pageNumber = skippedRows === 0 ? 1 : skippedRows / this.pageSize + 1;
-    }
-
-    setupPaging(first: number | null | undefined, rows: number | null | undefined) {
-         if (this.pageSize != rows) {
-        this.pageNumber = 1
-        this.pageSize = rows ?? 1;
-      } else 
-        this.getNewPageNumber(first ?? 1);
-    }
     
     async execute() {
         const response = await this.bookService.getAll(this.filters, this.orderBys, this.pageNumber, this.pageSize, this.maxPageLinks);
         if (!response.successful)
             throw new Error(response.message);
 
-        var pagingInfo = response.pagingInfo;
-
-        if (pagingInfo) {
-            this.showPageLinks = true;
-            this.firstPageLink = pagingInfo.startPage - 1;
-            this.numberOfPageLinksToDisplay = (pagingInfo.endPage - pagingInfo.startPage) + 1;
-            this.itemCount = pagingInfo.itemCount ?? 0;
-        }
-        else
-            this.showPageLinks = false
+        if (response.pagingInfo)
+            this.itemCount = response.pagingInfo.itemCount ?? 0;
 
         return response.entities;
     }

@@ -4,6 +4,7 @@ import { GetGenreOptionsUseCase } from '../../../application/use-cases/get-genre
 import { Option } from '../../../domain/entities/option';
 import { fromEvent } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { EventEmitterService } from '../../../application/utilities/event-emitter-service';
 
 @Component({
   selector: 'app-header',
@@ -12,7 +13,8 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './header.css',
 })
 export class Header implements OnInit {
-  getGenreOptions = inject(GetGenreOptionsUseCase);
+  private getGenreOptions = inject(GetGenreOptionsUseCase);
+  private eventEmitterService = inject(EventEmitterService);
   genreOptions = signal(new Array<Option>);
 
   selectedValue: any;
@@ -25,6 +27,8 @@ export class Header implements OnInit {
   addOnStateChangedEventHandler() {
     fromEvent(window, 'onStateChanged').subscribe(async (evt) => {
       await this.getOptions();
+      if (this.selectedValue != -1)
+        this.onGenreChange({ value: -1});
     });
   }
 
@@ -34,7 +38,6 @@ export class Header implements OnInit {
   }
 
   onGenreChange(evt: SelectChangeEvent) {
-    var event = new CustomEvent<string>("onGenreChange", { detail: evt.value });
-    dispatchEvent(event);
+    this.eventEmitterService.emitEvent<any>("onGenreChange", evt.value);
   }
 }

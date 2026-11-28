@@ -1,5 +1,18 @@
 <main class="p-5 grid grid-cols-12">
     <div class=" bg-indigo-300 p-5 col-start-2 col-span-10">
-        <app-book-data-table />
+        <p-tabs value="0">
+            <p-tablist>
+                <p-tab value="0">Book Store</p-tab>
+                <p-tab value="1">Catalog</p-tab>
+            </p-tablist>
+            <p-tabpanels>
+                <p-tabpanel value="0">
+                    <app-book-data-table />
+                </p-tabpanel>
+                <p-tabpanel value="1">
+                    <app-catalog />
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
     </div>
 </main>

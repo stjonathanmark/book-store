@@ -1,6 +1,6 @@
 
 @if (loading()) {
-    <p-message class="text-4xl">{{ loadingMessage() }}</p-message>
+    <p-message class="mb-1" size="large">{{ loadingMessage() }}</p-message>
 } 
 
 <p-table class="min-w-full" 
@@ -8,8 +8,10 @@
     [lazy]="true" 
     [totalRecords]="totalRecords()" 
     [paginator]="!loading()" 
-    [rows]="1" 
-    [rowsPerPageOptions]="[1, 2, 3]"
+    [rows]="10" 
+    [rowsPerPageOptions]="[1, 2,  5, 10, 25, 50, 100]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} books."
+    [showCurrentPageReport]="!loading()"
     dataKey="id"
     (onLazyLoad)="lazyLoadData($event)">
 

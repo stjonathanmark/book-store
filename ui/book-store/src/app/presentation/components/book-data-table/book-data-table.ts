@@ -7,7 +7,7 @@ import { fromEvent } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { form, FormField, min, required } from '@angular/forms/signals';
-import { UpdateBookData } from '../../../application/dto/update-book-data';
+import { ManagedBookData } from '../../../application/dto/managed-book-data';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { Option } from '../../../domain/entities/option';
@@ -16,6 +16,7 @@ import { UpdateBookUseCase } from '../../../application/use-cases/update-book-us
 import { DeleteBookUseCase } from '../../../application/use-cases/delete-book-use-case';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { EventEmitterService } from '../../../application/utilities/event-emitter-service';
 
 @Component({
   selector: 'app-book-data-table',
@@ -31,12 +32,13 @@ export class BookDataTable implements OnInit {
   private updateBook = inject(UpdateBookUseCase);
   private deleteBook = inject(DeleteBookUseCase);
   private messageService = inject(MessageService);
-  private confirmationService = inject(ConfirmationService)
+  private confirmationService = inject(ConfirmationService);
+  private eventEmitterService = inject(EventEmitterService);
 
   bookToUpdate = signal<Book | null>(null);
   updateBookGenreOptions = signal<Array<Option>>([]);
   updateDialogVisible = signal(false);
-  updateModel = signal<UpdateBookData>({ genre: null, price: 0, stock: null});
+  updateModel = signal<ManagedBookData>({ genre: null, price: 0, stock: null });
   updateForm = form(this.updateModel, s => {
     required(s.genre, { message: 'Genre is required.'});
     min(s.price, 0.01, {message: 'Price must be $0.01 or higher.'});
@@ -62,7 +64,6 @@ export class BookDataTable implements OnInit {
 
   addOnGenreChangeEventHandler() {
     fromEvent(window, 'onGenreChange').subscribe(async (evt) => {
-      console.log('Filtering by Genre')
       try {
         this.loadingMessage.set('Filtering books by Genre. Please wait.')
         this.loading.set(true);
@@ -70,7 +71,7 @@ export class BookDataTable implements OnInit {
         this.books.set(await this.getBooks.execute());
         this.totalRecords.set(this.getBooks.itemCount);
       } catch(err: any) {
-        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
+        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.error.message, life: 30000 });
       } finally {
         await this.sleep(3000);
         this.loading.set(false);
@@ -80,7 +81,6 @@ export class BookDataTable implements OnInit {
   }
 
   async lazyLoadData(evt: TableLazyLoadEvent) {
-    console.log('Lazy Loading')
     try {
       let msg = this.loadingMessage() == "first" ? "Initializing and loading books. Please wait." : "Paging and/or sorting books. Please wait.";
       this.loadingMessage.set(msg)
@@ -95,27 +95,14 @@ export class BookDataTable implements OnInit {
 
       this.totalRecords.set(this.getBooks.itemCount);
     } catch(err: any) {
-        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.message, life: 30000 });
+        this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.error.message, life: 30000 });
     } finally {
       this.loading.set(false);
       this.loadingMessage.set('');
     }
   }
 
-  startBookUpdate(book: Book) {
-    this.bookToUpdate.set(book)
-    this.updateModel.set({ genre: book.genre, price: book.price, stock: book.stock });
-    this.updateDialogVisible.set(true);
-  }
-
-  endBookUpdate() {
-    this.bookToUpdate.set(null);
-    this.updateModel.set({ genre: null, price: 0, stock: null });
-    this.updateDialogVisible.set(false);
-  }
-
   confirmDeleteBook(evt: PointerEvent, book: Book) {
-    console.log('Deleting Book')
     this.confirmationService.confirm({
       target: evt.target as EventTarget,
       header: 'Deleting Book',
@@ -136,13 +123,14 @@ export class BookDataTable implements OnInit {
           this.loadingMessage.set('Deleting book. Please wait.');
           this.loading.set(true);
           await this.deleteBook.execute(book.id);
-          this.emitStateChangedEvent();
+          this.getBooks.clearFilters();
+          this.eventEmitterService.emitStateChangedEvent();
           this.getBooks.pageNumber = 1;
           this.books.set(await this.getBooks.execute());
           this.totalRecords.set(this.getBooks.itemCount);
           this.messageService.add({ severity: 'success', summary: 'Book Deleted', detail: this.deleteBook.successMessage, life: 30000 });
         } catch(err: any) {
-          this.messageService.add({ severity: 'danger', summary: 'Book Deletion Error', detail: err.message, life: 30000 });
+          this.messageService.add({ severity: 'danger', summary: 'Book Deletion Error', detail: err.error.message, life: 30000 });
         } finally {
           this.loading.set(false);
           this.loadingMessage.set('');
@@ -154,21 +142,33 @@ export class BookDataTable implements OnInit {
     })
   }
 
+  startBookUpdate(book: Book) {
+    this.bookToUpdate.set(book)
+    this.updateModel.set({ genre: book.genre, price: book.price, stock: book.stock });
+    this.updateDialogVisible.set(true);
+  }
+
+  endBookUpdate() {
+    this.bookToUpdate.set(null);
+    this.updateModel.set({ genre: null, price: 0, stock: null });
+    this.updateDialogVisible.set(false);
+  }
+
   async submit(evt: SubmitEvent) {
     evt.preventDefault();
-    console.log('Updating Book');
     try
     {
       this.loadingMessage.set('Updating book. Please wait.');
       this.loading.set(true);
       await this.updateBook.execute(this.bookToUpdate()?.id!, this.updateForm().value());
       this.updateDialogVisible.set(false);
-      this.emitStateChangedEvent();
+      this.getBooks.clearFilters();
+      this.eventEmitterService.emitStateChangedEvent();
       this.books.set(await this.getBooks.execute());
       this.totalRecords.set(this.getBooks.itemCount);
       this.messageService.add({ severity: 'success', summary: 'Book Updated', detail: this.updateBook.successMessage, life: 30000 });
     } catch (err: any) {
-      this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.message, life: 30000 });
+      this.messageService.add({ severity: 'danger', summary: 'Book Update Error', detail: err.error.message, life: 30000 });
     } finally {
       this.loading.set(false);
       this.loadingMessage.set('');
@@ -181,11 +181,5 @@ export class BookDataTable implements OnInit {
 
   get genre() {
     return this.updateForm.genre();
-  }
-
-  emitStateChangedEvent() {
-    var event = new CustomEvent<string>("onStateChanged");
-    this.getBooks.clearFilters();
-    dispatchEvent(event);
   }
 }

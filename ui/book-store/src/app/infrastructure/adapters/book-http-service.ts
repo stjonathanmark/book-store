@@ -41,5 +41,4 @@ export class BookHttpService implements BookService {
     async delete(id: number): Promise<DeleteBookResponse> {
         return await firstValueFrom(this.http.delete<DeleteBookResponse>(`/api/books/${id}`));
     }
-
 }

@@ -24,13 +24,15 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
         {
             EnsureSearchByAttributeIsAllowed(searchBy);
 
+            var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
+
             HttpClient http = new()
             {
                 BaseAddress = new Uri(settings.ApiUrl),
                 Timeout = new TimeSpan(0, 0, settings.SecondsBeforeTimeout),
             };
 
-            httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize}");
+            httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize + openLibKeys.Count}");
 
             httpResponse.EnsureSuccessStatusCode();
 
@@ -43,18 +45,16 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, IBookRepository b
 
             var openLibraryResult = JsonConvert.DeserializeObject<OpenLibraryResult>(json, jsonSettings);
 
-            var openLibKeys = await bookRepo.GetOpenLibraryKeysAsync(searchTerm, searchBy);
-
             if (openLibKeys.Count > 0)
-                openLibraryResult?.Docs = openLibraryResult.Docs.FindAll(d => !openLibKeys.Contains(d.Key));
+                openLibraryResult?.Docs = openLibraryResult.Docs.FindAll(d => !openLibKeys.Contains(d.Key)).Take(pageSize).ToList();
 
             return openLibraryResult!;
         }
         catch (Exception ex)
         {
             var msg = (ex.InnerException is TimeoutException)
-                ? $"Request for Open Library search timed out, excceding the configured {settings.SecondsBeforeTimeout} seconds)."
-                : "Request to the Open Library API failed.";
+                ? $"Request for Open Library API search timed out, excceding the configured {settings.SecondsBeforeTimeout} seconds to complete."
+                : "Request to the Open Library API failed. Please try again. If the issue continues, try a different search term";
 
             var appEx = new ApplicationException(msg, ex);
             if (httpResponse is not null)

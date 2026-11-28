@@ -31,9 +31,9 @@ public class BookRepository : BaseRepository<Book, int>, IBookRepository
     {
         var query = searchBy switch
         {
-            SearchOpenLibraryBy.Author => set.Where(b => b.Author.Contains(value)),
-            SearchOpenLibraryBy.ISBN => set.Where(b => b.Isbn.Contains(value)),
-            SearchOpenLibraryBy.Title => set.Where(b => b.Title.Contains(value)),
+            SearchOpenLibraryBy.Author => set.Where(b => b.Author.ToLower().Contains(value.ToLower())),
+            SearchOpenLibraryBy.ISBN => set.Where(b => b.Isbn.ToLower().Contains(value.ToLower())),
+            SearchOpenLibraryBy.Title => set.Where(b => b.Title.ToLower().Contains(value.ToLower())),
             _ => set
         };
 

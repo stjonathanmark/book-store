@@ -1,13 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Book } from '../../../domain/entities/book';
-import { BOOK_SERVICE_TOKEN } from '../../../application/ports/book-service';
-import { fromEvent } from 'rxjs';
-import { Genre } from '../../../domain/entities/genre';
+import { Component } from '@angular/core';
 import { BookDataTable } from '../book-data-table/book-data-table';
+import { Catalog } from '../catalog/catalog';
+import { TabsModule } from 'primeng/tabs';
+
 
 @Component({
   selector: 'app-content',
-  imports: [BookDataTable],
+  imports: [BookDataTable, TabsModule, Catalog],
   templateUrl: './content.html',
   styleUrl: './content.css',
 })

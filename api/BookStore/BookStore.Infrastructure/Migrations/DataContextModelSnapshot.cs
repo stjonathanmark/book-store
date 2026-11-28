@@ -58,6 +58,9 @@ namespace BookStore.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OpenLibraryKey")
+                        .IsUnique();
+
                     b.ToTable("books", (string)null);
 
                     b.HasData(

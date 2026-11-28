@@ -8,7 +8,6 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Net;
-using System.Text;
 
 namespace BookStore.Application.Features.Books.SearchOpenLibrary;
 
@@ -61,7 +60,7 @@ public static class SearchOpenLibrary
 public class SearchOpenLibraryController(ISender sender) : ControllerBase
 {
     [HttpGet("search")]
-    public async Task<IActionResult> SearchOpenLibrary(SearchOpenLibrary.Query request)
+    public async Task<IActionResult> SearchOpenLibrary([FromQuery] SearchOpenLibrary.Query request)
     {
         var response = await sender.Send(request);
 

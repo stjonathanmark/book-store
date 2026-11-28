@@ -1,31 +1,24 @@
 import { inject, Injectable } from "@angular/core";
 import { BOOK_SERVICE_TOKEN } from "../ports/book-service";
-import { Genre } from "../../domain/entities/genre";
 import { Option } from "../../domain/entities/option";
-import { UpdateBookData } from "../dto/update-book-data";
+import { ManagedBookData } from "../dto/managed-book-data";
 import { AppErrorOptions } from "../../domain/entities/app-error-options";
+import { OptionsService } from "../utilities/options-service";
 
 @Injectable({
     providedIn: "root"
 })
 export class UpdateBookUseCase {
     private bookService = inject(BOOK_SERVICE_TOKEN);
+    private optionsService = inject(OptionsService);
+
     successMessage: string = '';
 
     getGenreOptions(): Array<Option> {
-        return [
-            { label: Genre[Genre.Biography], value: Genre.Biography },
-            { label: Genre[Genre.Children], value: Genre.Children },
-            { label: Genre[Genre.Fantasy], value: Genre.Fantasy },
-            { label: Genre[Genre.Fiction], value: Genre.Fiction },
-            { label: Genre[Genre.History], value: Genre.History },
-            { label: Genre[Genre.Mystery], value: Genre.Mystery },
-            { label: Genre[Genre.NonFiction], value: Genre.NonFiction },
-            { label: Genre[Genre.SciFi], value: Genre.SciFi }
-        ]
+        return this.optionsService.getGenreOptions();
     }
 
-    async execute(id: number, updatedData: UpdateBookData) {
+    async execute(id: number, updatedData: ManagedBookData) {
         const response = await this.bookService.update(id, updatedData.genre!, updatedData.price, updatedData.stock ?? 0);
         
         if (!response.successful) {

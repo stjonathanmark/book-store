@@ -1,0 +1,156 @@
+
+<section>
+    <header class="mb-1.5">
+        <form (submit)="submit($event)" class="grid grid-cols-7 gap-1">
+            <div>
+                <p-iftalabel>
+                    <p-select inputId="search-by" [disabled]="loading()" [class.p-invalid]="searchBy.dirty() && searchBy.invalid() && searchBy.touched()" [formField]="$any(searchForm.searchBy)" placeholder="Choose Search By" [options]="searchByOptions()" optionLabel="label" optionValue="value" fluid="" />
+                    <label for="search-by">Search By</label>
+                </p-iftalabel>
+                @if (searchBy.dirty() && searchBy.invalid()) {
+                    <small class="block text-red-500">{{ searchBy.errors()[0].message }}</small>
+                }
+            </div>
+            <div class="col-span-2">
+                <p-iftaLabel>
+                    <input id="search-term" [class.p-invalid]="searchTerm.dirty() && searchTerm.invalid() && searchTerm.touched()" [formField]="searchForm.searchTerm" pInputText type="text" fluid="" />
+                    <label for="search-term">Search Term</label>
+                </p-iftaLabel>
+                @if (searchTerm.dirty() && searchTerm.invalid()) {
+                    <small class="block text-red-500">{{ searchTerm.errors()[0].message }}</small>
+                }
+            </div>
+            <div class="pt-1.5">
+                <p-button type="submit" [disabled]="searchForm().invalid() || loading()">Search</p-button>
+            </div>
+            <div class="col-span-2"></div>
+        </form>
+    </header>
+    <article>
+        @if (loading()) {
+            <p-message class="mb-1" size="large">{{ loadingMessage() }}</p-message>
+        }
+
+        <p-data-view  #dv 
+            [value]="openLibraryBooks()"
+            [lazy]="true"
+            [lazyLoadOnInit]="false"
+            [loading]="loading()"
+            [paginator]="!loading() && searchForm().valid()"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50, 100]"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} books."
+            [showCurrentPageReport]="!loading()"
+            [totalRecords]="totalRecords()"
+            (onLazyLoad)="lazyLoad($event)">
+            <ng-template #list let-books>
+                <div class="grid grid-cols-12">
+                    @for (book of books; track book.key) {
+                        <div class="col-span-12">
+                            <div class="grid grid-cols-12 gap-4 mt-1 mb-1 p-3">
+                                <div>
+                                    <img [src]="`https://covers.openlibrary.org/b/id/${book.coverI}-M.jpg`" onerror="this.src='placeholder-cover.jpg';" alt="{{ book.title }}" />
+                                </div>
+                                <div class="col-span-10">
+                                    <div class="text-2xl font-bold">{{ book.title }}</div>
+                                    <div><b>Author(s):</b>
+                                        @if (book.authorName.length) { 
+                                            {{ book.authorName.join(', ') }} 
+                                        } @else { 
+                                            No Author(s) Found 
+                                        }
+                                    </div>
+                                    <div>
+                                        <b>ISBN:</b> 
+                                        @if (book.isbn.length) { 
+                                            {{ book.isbn.join(', ') }} 
+                                        } @else { 
+                                            No ISBN Found
+                                        }
+                                    </div>
+                                    <div>
+                                        <b>Publish Year:</b> 
+                                        @if (book.year) { 
+                                            {{ book.year }} 
+                                        } @else { 
+                                            No Year Found
+                                        }
+                                    </div>
+                                    <div>
+                                        <b>Description:</b>
+                                        @if (book.description) {
+                                            {{ book.description }}
+                                        } @else {
+                                            No Description Found
+                                        }
+                                    </div>
+                                </div>
+                                <div>
+                                    <p-button (onClick)="startBookCreation(book)">Add Book</p-button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-12">
+                            <hr />
+                        </div>
+                    }
+                </div>
+            </ng-template>
+        </p-data-view>
+        <div>
+            <p-dialog class="min-h-1/2" header="Update Book" (onHide)="endBookCreation()" [modal]="true" [visible]="createDialogVisible()">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="grid-rows-4">
+                        <div class="grid-cols-2 mb-3">
+                            <div class="font-bold text-right: pr-0.5">Title:</div>
+                            <div>{{ bookToAdd()?.title }}</div>
+                        </div>
+                        <div class="grid-cols-2 mb-3">
+                            <div class="font-bold text-right: pr-0.5">Author(s):</div>
+                            <div>{{ bookToAdd()?.authorName?.join(', ') ?? 'No Author(s) Found' }}</div>
+                        </div>
+                        <div class="grid-cols-2 mb-3">
+                            <div class="font-bold text-right: pr-0.5">ISBN:</div>
+                            <div>{{ isbn }}</div>
+                        </div>
+                        <div class="grid-cols-2 mb-3">
+                            <div class="font-bold text-right: pr-0.5">Published Year:</div>
+                            <div>{{ bookToAdd()?.firstPublishYear ?? 'No Year Found' }}</div>
+                        </div>
+                    </div>
+                    <form class="grid-rows-3" (submit)="submitCreateForm($event)">
+                        <div class="mb-3">
+                            <label class="block font-bold">Genre:</label>
+                            <p-select 
+                                placeholder="Select a Genre" 
+                                [options]="createBookGenreOptions()" 
+                                [formField]="$any(createForm.genre)" 
+                                [class.p-invalid]="genre.touched() && genre.dirty() && genre.invalid()"/>
+                            @if (genre.touched() && genre.invalid()) {
+                                <small class="text-red-500 block">{{ genre.errors()[0].message }}</small>
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <label class="block font-black">Price:</label>
+                            <p-input-number 
+                                mode="currency" 
+                                currency="USD" 
+                                [formField]="$any(createForm.price)" 
+                                [class.p-invalid]="price.touched() && price.dirty() && price.invalid()"/>
+                            @if (price.touched() && price.invalid()) {
+                                <small class="text-red-500 block">{{ price.errors()[0].message }}</small>
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <label class="block font-bold">Stock:</label>
+                            <p-input-number [formField]="$any(createForm.stock)" />
+                        </div>
+                        <div>
+                            <p-button [disabled]="createForm().invalid()" type="submit">Create</p-button>
+                        </div>
+                    </form>
+                </div>
+            </p-dialog>
+        </div>
+    </article>
+<section>

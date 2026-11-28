@@ -6,6 +6,6 @@ export class OpenLibraryBook extends BaseBook
     authorName: Array<string> = [];
     isbn: Array<string> = [];
     firstPublishYear: number = 0;
-    openLibraryKey: string = "";
+    key: string = "";
     coverI: number = 0;
 }
