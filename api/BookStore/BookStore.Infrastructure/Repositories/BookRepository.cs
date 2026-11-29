@@ -3,6 +3,8 @@ using BookStore.Domain.Books;
 using BookStore.Domain.Books.Entities;
 using BookStore.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Dynamic.Core;
+using System.Text;
 
 namespace BookStore.Infrastructure.Repositories;
 
@@ -29,13 +31,31 @@ public class BookRepository : BaseRepository<Book, int>, IBookRepository
 
     public async Task<List<string>> GetOpenLibraryKeysAsync(string value, string searchBy)
     {
-        var query = searchBy switch
+        List<string> values = [];
+        if (value.Contains('.'))
+            values.AddRange(value.Split('.'));
+
+        values.Add(value);
+
+        List<string> searchBys = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
+
+        searchBy = searchBy.ToLower();
+        if (!searchBys.Contains(searchBy)) return [];
+
+        var sb = new StringBuilder();
+        var first = true;
+        foreach (string val in values)
         {
-            SearchOpenLibraryBy.Author => set.Where(b => b.Author.ToLower().Contains(value.ToLower())),
-            SearchOpenLibraryBy.ISBN => set.Where(b => b.Isbn.ToLower().Contains(value.ToLower())),
-            SearchOpenLibraryBy.Title => set.Where(b => b.Title.ToLower().Contains(value.ToLower())),
-            _ => set
-        };
+            if (string.IsNullOrWhiteSpace(val))
+                continue;
+
+            sb.Append($"{(!first ? " || " : string.Empty)}{searchBy}.ToLower().Contains(\"{val.ToLower().Trim()}\")");
+
+            if (first)
+                first = false;
+        }
+
+        var query = set.Where(sb.ToString());
 
         return await query.Select(b => b.OpenLibraryKey).ToListAsync();
     }
