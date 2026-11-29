@@ -60,7 +60,7 @@ While I have no doubt the intended audience for this repository already have com
 ### Software System Prerequisites for running UI application. (Not getting into hardware)
 Again, I have no doubt the intended audience has everything they need on their computers. Just trying to be thorough about the matter.
 
-- **Node.js v20.19.0** or higher needs to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download). **Using Node.js v22 or higher is recommended.** Run the **node --version** to see the version currently installed.
+- **Node.js v20.19.0** or higher needs to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download). **Using Node.js v22 or higher is recommended.** Run the **node --version** command to see the version currently installed.
 
 
 1) Using the CLI of your choice, navigate to the inside of the **book-store** folder in the **ui** folder.
