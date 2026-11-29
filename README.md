@@ -27,7 +27,7 @@
 ## How to run API application from CLI tool
 
 ### Software System Prerequisites for running API application from CLI. (Not getting into hardware)
-While I have no doubt the intended audience for this demo application already have nodes/systems/workstations that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, in case their is any reason that it does not seem to work.
+While I have no doubt the intended audience for this repository already have computers that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, in case their is any reason that it does not seem to work.
 
 - **.Net SDK 10.\*** must be installed. Even if you have **.Net SDK 11**., to remove all doubt make sure **.Net SDK 10.\*** is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
     * The .Net SDK in general gives access to the **dotnet** CLI command.
@@ -58,9 +58,10 @@ While I have no doubt the intended audience for this demo application already ha
 ## How to run the UI application from CLI (Don't really think there's any other way, right?)
 
 ### Software System Prerequisites for running UI application. (Not getting into hardware)
-Again, I have no doubt the intended audience has everything they need on their nodes/systems/workstations. Just trying to be thorough about the matter.
+Again, I have no doubt the intended audience has everything they need on their computers. Just trying to be thorough about the matter.
 
-- **Node.js v20.19.0** or higher needs to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download).
+- **Node.js v20.19.0** or higher needs to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download). **Using Node.js v22 or higher is recommended.** Run the **node --version** to see the version currently installed.
+
 
 1) Using the CLI of your choice, navigate to the inside of the **book-store** folder in the **ui** folder.
     * File path from cloned root folder should **.\ui\book-store**.
@@ -73,7 +74,7 @@ Again, I have no doubt the intended audience has everything they need on their n
 
 
 ## Issues you may notice with the UI
-1) Some of the PrimeNG controls seem to show an invalid state before they touched or in a dirty state. I did my best with this, but from my research it seems to that is an issue with PrimeNG that needs to be addressed specifically with the "pInputText" attribute that is used in the <input type="text" /> element.
+1) Some of the PrimeNG controls seem to show an invalid state before they touched or in a dirty state. I did my best with this, but from my research it seems to that is an issue with PrimeNG that needs to be addressed specifically with the "pInputText" attribute that is used in the ```<input type="text" />``` element.
 2) With the paging, even though every things operates as it should, sometime the wrong page link seems to be highlighted. For example you are on page 1 but the 2 link is highlighted. Again, it still operates correctly, but the UI would definitely throw some people off. This as well seems to be a problem with the PrimeNG library.
 3) If these are just things I am missing, I am more than humble enough to realize I don't see and know everything and more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
 
