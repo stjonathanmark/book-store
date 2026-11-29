@@ -2,7 +2,7 @@
 
 ## Instructions (After you have cloned the repository to a local directory)
 1. Go the directory where the repository code is cloned to.
-2. You will see to 2 folders inside, one is named **api** and the other **ui**.
+2. You will see 2 folders inside, one is named **api** and the other **ui**.
     * The **api** folder holds the code for the API project written withe C# and .Net 10 in a folder named **BookStore**.
     * The **ui** folder holds the code for the web UI written written with HTML, Typescript, Angular v21, PrimeNG v21, and Tailwind CSS in a folder named **book-store**.
 
@@ -64,3 +64,12 @@ While I have the doubt the intended audience for this demo application already h
     * You will see logs in the CLI showing the build process, when at the bottom **Local: http://localhost:4200/** it is ready.
 4) With both apps running simultaneously, open up your browser of choice. Type **http://localhost:4200/** in the address bar and press enter.
 5) Enjoy!!!!!!!
+
+
+## Issues You may notice with the UI
+1) Some of the PrimeNG controls seem to show an invalid state before they touched or in a dirty state. I did my best with this, but from my research it seems to that is an issue with PrimeNG that needs to be addressed specifically with the "pInputText" attribute that is used in the <input type="text" /> element.
+2) With the paging, even though every things operates as it should, sometime the wrong page link seems to be highlighted. For example you are on page 1 but the 2 link is highlighted. Again, it still operates correctly, but the UI would definitely throw some people off. This as well seems to be a problem with the PrimeNG library.
+3) If these are just things I am missing, I am more than humble enough to realize I don't see and know everything and more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
+
+## Architectual decision worth mentioning
+In the Part 2 - Web (Angular 21) section of your Technical Assessment document, a bullit point states "Implement the Repository pattern", where you make repository interfaces in the Application layer and concrete implementations in the Infrastructure layer. Specifically it states this for the Searching the Open Library and doing the CRUD operations for the book store. I decided to go with the Port/Adpater pattern on this. The reason for my decision was the API I built does not just return the data, it returns the data wrapped in responses that hold extra information such as the status of the response, defined messages, paging information, and any other data miscellaneous or not. No if I had made the API to simple return data and no content http responses for create, update, and deletes, I would have implemented the Repository pattern on the UI side. However, with how I constructed the API, I saw it as better to make them Services with Ports which are interfaces for services in the Application layer, and Adapters which are concrete implementations of the service interfaces in the Infrastructure. Also construction of the response objects as DTOs in the Application layer that immulate the responses objects from API, inorder to follow the Clean Architecture pattern, I was forced to move in this direction. Everything thing else pretty much follows the spirit of what is written in the Technical Assessment document.
