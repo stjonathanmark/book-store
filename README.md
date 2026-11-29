@@ -1,61 +1,67 @@
 # Book Store App
 
 ## Instructions (After you have cloned the repository to a local directory)
-1. Go the directory where the repository code is cloned to.
+1. Go the directory that the repository code was cloned to.
 2. You will see 2 folders inside, one is named **api** and the other **ui**.
     * The **api** folder holds the code for the API project written withe C# and .Net 10 in a folder named **BookStore**.
     * The **ui** folder holds the code for the web UI written written with HTML, Typescript, Angular v21, PrimeNG v21, and Tailwind CSS in a folder named **book-store**.
 
 ## How to run API application from Visual Studios 2026 in GUI
 3. Using your File Explorer in Windows (Finder in Mac) navigate to the inside of the **BookStore** folder in the **api** folder, where you will see the **BookStore.sln** file. 
-4. Double click on the **BookStore.sln** file and it will open up Visual Studio 2006 with all the projects and their files display in the **Solution Explorer**, which usually is a panel with it's tab being at the top right.
+4. Double click on the **BookStore.sln** file and it will open up Visual Studio 2026 with all the projects and their files display in the **Solution Explorer**, which usually is a panel with it's tab being at the top right.
 5. If the **Solution Explorer** panel is not already open, just click on the side tab with the the name **Solution Explorer**.
 6. Right click (Two-Finger tap/Control click in Mac) the solution which is the entity at the top of the **Solution Explorer** display hierarchy with the name of the solution **Solution 'BookStore'**. 
 7) In the context menu that appears, click the **Restore Nuget Packages** option. This will restore all the packages required to run the application. Wait for all packages to restore. You can see the status in the bottom left corner.
-8) Right click on the **BookStore.Api** project and click **Set as Startup Project option the context menu.
+8) Right click on the **BookStore.Api** project and click **Set as Startup Project** option the context menu.
 9) Open the **Package Manager Console** by clicking it's tab with the same name at the bottom. 
     * If for any reason the **Package Manager Console** is not an availble tab at the bottom, you can click on the **View** menu at the top, hover over the **Other Windows** option and on the sub menu that pops out, click on **Package Manager Console** and it should appear at the bottom.
 10) Run the command **Update-Database** in the **Package Manager Console**. This will create the SQLite database for the application. 
-    * You will likely see a few logged messages such as **Build started...**, **Build Succeeded.**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
+    * You will likely see a few logged messages such as **"Build started..."**, **"Build Succeeded."**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
     * The database will appear as a file named **bookstore.db** under the **BookStore.Api** project. 
-11) A the top in the middle you will see a green arrow pointing to the right, and likely will see **https** by it. Right after **https**, you will see an arrow pointing down. Click the arrow pointing down and choose **http** from the menu.
+11) At the top in the middle you will see a green arrow pointing to the right, and likely will see **https** by it. Right after **https**, you will see an arrow pointing down. Click the arrow pointing down and choose **http** from the menu.
     * This tells Visual Stuido to use the **http** launch profile when running the application. This means the the application will run without using a TSL/SSL certificate and the communication will not be encrypted between the API and it's clients. 
-    * This is required to work the current version of the UI application in this demo. Otherwise more configuration would be needed on the UI side for this demo application. KISS (Keeping it simple stupid)
+    * This is required to work with the current version of the UI application in this demo. Otherwise more configuration would be needed on the UI side for this demo application. KISS (Keeping it simple stupid)
 12) Now click on the green arrow pointing right to start running the application.
     * A prompt should pop up with the first message saying "Now listening on: **http://localhost:5111**"
 
 ## How to run API application from CLI tool
 
 ### Software System Prerequisites for running API application from CLI. (Not getting into hardware)
-While I have the doubt the intended audience for this demo application already have nodes/systems/workstations that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, incase their is any reason that it does not seem to work.
+While I have no doubt the intended audience for this demo application already have nodes/systems/workstations that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, in case their is any reason that it does not seem to work.
 
-- .Net SDK 10.* must be installed. Even if you have .Net SDK 11., to remove all doubt make sure .Net SDK 10.* is installed.
+- .Net SDK 10.* must be installed. Even if you have .Net SDK 11., to remove all doubt make sure .Net SDK 10.* is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
     * The .Net SDK in general gives access to the **dotnet** CLI tool.
     * Run the command **dotnet --info** to see which versions of .Net SDK is installed on you system.
 - Entity Framework Core Tools for .NET CLI version 10.* or higher need to be installed.
-    * This is an extension to the dotnet CLI command, so even if you have the .Net SDK you must install it separately. 
+    * This is an extension to the dotnet CLI command, so even if you already have the .Net SDK installed, you must this separately. 
     * Run **dotnet tool list --global** to see a list of all donet tools you have on your system and thier versions.
     * Run **dotnet tool install --global dotnet-ef** to install the tool.
     * Run **dotnet tool update --global dotnet-ef** if you need to upgrade.
 
 ## Back to Instructions to run API application from CLI
 3) Using your CLI of choice, navigate to the inside of the **BookStore** folder in the **api** folder, where the **BookStore.sln** file resides.
-    * File Path from cloned root folder should be **.\api\BookStore\
+    * File Path from cloned root folder should be **.\api\BookStore\***
     * Run the **dir** command (**li** on Mac) to view all the content of the directory to be sure the **BookStore.sln** resides in that location.
 4) Run the command **dotnet restore** to restore all the packages needed for the application to run.
-5) Navigate to the inside **BookStore.Api** folder, which is in the same folder as the **BookStore.sln** file**.
+5) Navigate to the inside of **BookStore.Api** folder, which is in the same folder as the **BookStore.sln** file.
     * File path form cloned root folder should be **.\api\BookStore\BookStore.Api**.
     * Run the **dir** command (**li** on Mac) view all the contents of the directory to be sure the **BookStore.Api.csproj** resides in that location.
 6) Run the command **dotnet ef database update** to create the SQLite database file.
-    * You will likely see a few logged messages such as **Build started...**, **Build Succeeded.**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
+    * You will likely see a few logged messages such as **"Build started..."**, **"Build Succeeded."**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
     * The database will be a file named **bookstore.db** in the **BookStore.Api** project folder. 
     * Run the **dir** command (**li** on Mac) to view the database that was created.
 7) In the same folder location, run the command **dotnet run** to start running the application.
     * The CLI you are using should now show the first message as "Now listening on: **http://localhost:5111**" and continuing to run showing any logs from the aplication. (You now will have to use another CLI for running the UI and other things.) 
-    * While by default, becuase the **dotnet** CLI tool using the first available launch profile in the project's **launchSettings.json** file in the **Properties** folder, it should run using **http** and not **https**.
-    * If for any reason it is running on **https** and the first message in the prompt says "Now listening on: **https://localhost:7137**" stop the application by pressing Ctrl-C with focuse on the CLI and run "dotnet run --launchProfile **http**" to ensure it using the **http** launch profile.
+    * By default, the **dotnet** CLI tool uses the first available launch profile in the project's **launchSettings.json** file in the **Properties** folder, so it should run using **http** and not **https**.
+    * If for any reason it is running on **https** and the first message in the prompt says "Now listening on: **https://localhost:7137**" stop the application by pressing Ctrl-C with focus on the CLI and run **dotnet run --launchProfile http** to ensure it using the **http** launch profile.
 
-## How to run the UI application from CLI (Don't really think there's another way, right?)
+## How to run the UI application from CLI (Don't really think there's any other way, right?)
+
+### Software System Prerequisites for running UI application. (Not getting into hardware)
+Again, I have no doubt the intended audience has everything they need on their nodes/systems/workstations. Just trying to be thorough about the matter.
+
+- NodeJS need to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download). The latest verions is fine.
+
 1) Using the CLI of your choice, navigate to the inside of the **book-store** folder in the **ui** folder.
     * File path from cloned root folder should **.\ui\book-store**.
     * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **anuglar.json**, the **src** folder, etcetera.
@@ -72,14 +78,13 @@ While I have the doubt the intended audience for this demo application already h
 3) If these are just things I am missing, I am more than humble enough to realize I don't see and know everything and more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
 
 ## Architectual decision worth mentioning
-In the Part 2 - Web (Angular 21) section of your Technical Assessment document, a bullit point states "Implement the Repository pattern", where you make repository interfaces in the Application layer and concrete implementations in the Infrastructure layer. Specifically it states this for the Searching the Open Library and doing the CRUD operations for the book store. I decided to go with the Port/Adpater pattern on this. The reason for my decision was the API I built does not just return the data, it returns the data wrapped in responses that hold extra information such as the status of the response, defined messages, paging information, and any other data miscellaneous or not. No if I had made the API to simple return data and no content http responses for create, update, and deletes, I would have implemented the Repository pattern on the UI side. However, with how I constructed the API, I saw it as better to make them Services with Ports which are interfaces for services in the Application layer, and Adapters which are concrete implementations of the service interfaces in the Infrastructure. Also construction of the response objects as DTOs in the Application layer that immulate the responses objects from API, inorder to follow the Clean Architecture pattern, I was forced to move in this direction. Everything thing else pretty much follows the spirit of what is written in the Technical Assessment document.
+In the Part 2 - Web (Angular 21) section of your Technical Assessment document, a bullet point states "Implement the Repository pattern", where one would make repository interfaces in the Application layer and concrete implementations in the Infrastructure layer. Specifically it states this for the Searching the Open Library and doing the CRUD operations for the book store. I decided to go with the Port/Adpater pattern on this. The reason for my decision was the API I built does not just return the data, it returns the data wrapped in responses that hold extra information such as the status of the response, defined messages, paging information, and any other data miscellaneous or not. Now if I had made the API to simple return data and no content (not speaking of the http status) http responses for create, update, and deletes, I would have implemented the Repository pattern on the UI side. However, with how I constructed the API, it seemed to make more sense conceptually to make them Services with Ports, which are interfaces for services in the Application layer, and Adapters, which are concrete implementations of the service interfaces in the Infrastructure. Also, construction of the response objects as DTOs in the Application layer that immulate the responses objects from API, inorder to follow the Clean Architecture pattern, I was forced to move in this direction. Everything thing else pretty much follows the spirit of what is written in the Technical Assessment document. In the end, it ultimately acheive the same goal. Just a small matter of naming and location of classes, folders and files. This may not be a big deal, I just wanted to show I was attentive to what was written in the technical assessment document, that the decision was this intentional and explicit, and give reasoning for the decision. 
 
 ## Location of the Raw SQL
-In the technical assessment docuement you asked for me to use raw SQL that would be used against the SQLite database. If I am understanding correctly, you made a suggestion to use the raw SQL to pull genres for the genre options drop down for filtering books. You also said to use GROUP BY in the raw SQL. All of these things were done. You finally said show the location of this raw SQL. [Click this link to the file with the line marked where the raw SQL statement starts](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/api/BookStore/BookStore.Infrastructure/Repositories/BookRepository.cs#L20).
+In the technical assessment docuement it asked for me to use raw SQL that would be used against the SQLite database. If I am understanding correctly, there was a suggestion made to use the raw SQL to pull genres for the genre options drop down for filtering books. You also said to use GROUP BY in the raw SQL. All of these things were done. Finally, it said show the location of this raw SQL. [Click this link to the file with the line marked where the raw SQL statement starts](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/api/BookStore/BookStore.Infrastructure/Repositories/BookRepository.cs#L20).
 
 ## Method I would like to point out.
-In the technical assessment it says we must show loading messages. With the database being not just being on my local computer, but a file in the exact same location of the project, the data operations would be done so fast, there would not be time to see the loading messages in some instances. So I creation a sleep method that can be used to extend the loading time so that one would have enough time to see and read the messages. The definition of the method is [here](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/ui/book-store/src/app/presentation/components/book-data-table/book-data-table.ts#L29), and it is being used [here](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/ui/book-store/src/app/presentation/components/book-data-table/book-data-table.ts#L76). As you can see is being used right before the loading status is being set to false. You can do this for any of the methods where data is being loading. I only have for the genre filtering. You can feel free to use it as you wish. 
-
+In the technical assessment it says we must show loading messages. With the database being not just being on my local computer, but a file in the exact same location of the project, the data operations would be done so fast, there would not be time to see the loading messages in some instances. So I created a sleep method that can be used to extend the loading time so that one would have enough time to see and read the messages. Not intended for production, just for development and testing. The definition of the method is [here](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/ui/book-store/src/app/presentation/components/book-data-table/book-data-table.ts#L29), and it is being used [here](https://github.com/stjonathanmark/book-store/blob/8e0a040691e62fd0cb37e2e431cc4fa8809cb58d/ui/book-store/src/app/presentation/components/book-data-table/book-data-table.ts#L76). As you can see is being used right before the loading status is being set to false. You can do this for any of the methods where data is being loading. I only have for the genre filtering. You can feel free to use it as you wish. 
 
 # Thank You for this Opportunity. 
 ## Please excuse any grammatical errors. 
