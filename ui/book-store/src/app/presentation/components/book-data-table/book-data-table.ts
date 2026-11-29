@@ -73,7 +73,7 @@ export class BookDataTable implements OnInit {
       } catch(err: any) {
         this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.error.message, life: 30000 });
       } finally {
-        await this.sleep(3000);
+        await this.sleep(3000); // Being used to extend the time loading messages are shown.
         this.loading.set(false);
         this.loadingMessage.set('');
       }
