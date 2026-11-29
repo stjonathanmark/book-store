@@ -1,0 +1,66 @@
+# Book Store App
+
+## Instructions (After you have cloned the repository to a local directory)
+1. Go the directory where the repository code is cloned to.
+2. You will see to 2 folders inside, one is named **api** and the other **ui**.
+    * The **api** folder holds the code for the API project written withe C# and .Net 10 in a folder named **BookStore**.
+    * The **ui** folder holds the code for the web UI written written with HTML, Typescript, Angular v21, PrimeNG v21, and Tailwind CSS in a folder named **book-store**.
+
+## How to run API application from Visual Studios 2026 in GUI
+3. Using your File Explorer in Windows (Finder in Mac) navigate to the inside of the **BookStore** folder in the **api** folder, where you will see the **BookStore.sln** file. 
+4. Double click on the **BookStore.sln** file and it will open up Visual Studio 2006 with all the projects and their files display in the **Solution Explorer**, which usually is a panel with it's tab being at the top right.
+5. If the **Solution Explorer** panel is not already open, just click on the side tab with the the name **Solution Explorer**.
+6. Right click (Two-Finger tap/Control click in Mac) the solution which is the entity at the top of the **Solution Explorer** display hierarchy with the name of the solution **Solution 'BookStore'**. 
+7) In the context menu that appears, click the **Restore Nuget Packages** option. This will restore all the packages required to run the application. Wait for all packages to restore. You can see the status in the bottom left corner.
+8) Right click on the **BookStore.Api** project and click **Set as Startup Project option the context menu.
+9) Open the **Package Manager Console** by clicking it's tab with the same name at the bottom. 
+    * If for any reason the **Package Manager Console** is not an availble tab at the bottom, you can click on the **View** menu at the top, hover over the **Other Windows** option and on the sub menu that pops out, click on **Package Manager Console** and it should appear at the bottom.
+10) Run the command **Update-Database** in the **Package Manager Console**. This will create the SQLite database for the application. 
+    * You will likely see a few logged messages such as **Build started...**, **Build Succeeded.**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
+    * The database will appear as a file named **bookstore.db** under the **BookStore.Api** project. 
+11) A the top in the middle you will see a green arrow pointing to the right, and likely will see **https** by it. Right after **https**, you will see an arrow pointing down. Click the arrow pointing down and choose **http** from the menu.
+    * This tells Visual Stuido to use the **http** launch profile when running the application. This means the the application will run without using a TSL/SSL certificate and the communication will not be encrypted between the API and it's clients. 
+    * This is required to work the current version of the UI application in this demo. Otherwise more configuration would be needed on the UI side for this demo application. KISS (Keeping it simple stupid)
+12) Now click on the green arrow pointing right to start running the application.
+    * A prompt should pop up with the first message saying "Now listening on: **http://localhost:5111**"
+
+## How to run API application from CLI tool
+
+### Software System Prerequisites for running API application from CLI. (Not getting into hardware)
+While I have the doubt the intended audience for this demo application already have nodes/systems/workstations that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, incase their is any reason that it does not seem to work.
+
+- .Net SDK 10.* must be installed. Even if you have .Net SDK 11., to remove all doubt make sure .Net SDK 10.* is installed.
+    * The .Net SDK in general gives access to the **dotnet** CLI tool.
+    * Run the command **dotnet --info** to see which versions of .Net SDK is installed on you system.
+- Entity Framework Core Tools for .NET CLI version 10.* or higher need to be installed.
+    * This is an extension to the dotnet CLI command, so even if you have the .Net SDK you must install it separately. 
+    * Run **dotnet tool list --global** to see a list of all donet tools you have on your system and thier versions.
+    * Run **dotnet tool install --global dotnet-ef** to install the tool.
+    * Run **dotnet tool update --global dotnet-ef** if you need to upgrade.
+
+## Back to Instructions to run API application from CLI
+3) Using your CLI of choice, navigate to the inside of the **BookStore** folder in the **api** folder, where the **BookStore.sln** file resides.
+    * File Path from cloned root folder should be **.\api\BookStore\
+    * Run the **dir** command (**li** on Mac) to view all the content of the directory to be sure the **BookStore.sln** resides in that location.
+4) Run the command **dotnet restore** to restore all the packages needed for the application to run.
+5) Navigate to the inside **BookStore.Api** folder, which is in the same folder as the **BookStore.sln** file**.
+    * File path form cloned root folder should be **.\api\BookStore\BookStore.Api**.
+    * Run the **dir** command (**li** on Mac) view all the contents of the directory to be sure the **BookStore.Api.csproj** resides in that location.
+6) Run the command **dotnet ef database update** to create the SQLite database file.
+    * You will likely see a few logged messages such as **Build started...**, **Build Succeeded.**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
+    * The database will be a file named **bookstore.db** in the **BookStore.Api** project folder. 
+    * Run the **dir** command (**li** on Mac) to view the database that was created.
+7) In the same folder location, run the command **dotnet run** to start running the application.
+    * The CLI you are using should now show the first message as "Now listening on: **http://localhost:5111**" and continuing to run showing any logs from the aplication. (You now will have to use another CLI for running the UI and other things.) 
+    * While by default, becuase the **dotnet** CLI tool using the first available launch profile in the project's **launchSettings.json** file in the **Properties** folder, it should run using **http** and not **https**.
+    * If for any reason it is running on **https** and the first message in the prompt says "Now listening on: **https://localhost:7137**" stop the application by pressing Ctrl-C with focuse on the CLI and run "dotnet run --launchProfile **http**" to ensure it using the **http** launch profile.
+
+## How to run the UI application from CLI (Don't really think there's another way, right?)
+1) Using the CLI of your choice, navigate to the inside of the **book-store** folder in the **ui** folder.
+    * File path from cloned root folder should **.\ui\book-store**.
+    * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **anuglar.json**, the **src** folder, etcetera.
+2) Run the command **npm install** to install the packages required to run the UI application.
+3) From the same folder location run the command **ng serve** to run the application.
+    * You will see logs in the CLI showing the build process, when at the bottom **Local: http://localhost:4200/** it is ready.
+4) With both apps running simultaneously, open up your browser of choice. Type **http://localhost:4200/** in the address bar and press enter.
+5) Enjoy!!!!!!!
