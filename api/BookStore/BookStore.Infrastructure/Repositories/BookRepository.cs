@@ -39,4 +39,9 @@ public class BookRepository : BaseRepository<Book, int>, IBookRepository
 
         return await query.Select(b => b.OpenLibraryKey).ToListAsync();
     }
+
+    public async Task<int> NumberOfBooksWithOpenLibaryKey(string openLibraryKey)
+    {
+        return await set.CountAsync(b => b.OpenLibraryKey == openLibraryKey);
+    }
 }

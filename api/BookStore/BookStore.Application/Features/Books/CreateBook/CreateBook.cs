@@ -65,6 +65,14 @@ public static class CreateBook
                 HttpStatusCode.Created,
                 async (request) =>
                 {
+                    if (await uow.Books.NumberOfBooksWithOpenLibaryKey(request.Book.OpenLibraryKey) > 0)
+                        return new Response()
+                        {
+                            HttpCode = (int)HttpStatusCode.BadRequest,
+                            Successful = false,
+                            Message = $"The book \"{request.Book.Title}\" already exists in the book store. Please choose another book to add."
+                        };
+
                     await uow.Books.CreateAsync(request.Book);
 
                     await uow.CommitAsync();
