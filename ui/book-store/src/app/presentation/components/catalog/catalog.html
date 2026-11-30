@@ -36,7 +36,7 @@
             [lazy]="true"
             [lazyLoadOnInit]="false"
             [loading]="loading()"
-            [paginator]="!loading() && searchForm().valid()"
+            [paginator]="!loading() && searchForm().valid() && openLibraryBooks().length > 0"
             [rows]="10"
             [rowsPerPageOptions]="[10, 25, 50, 100]"
             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} books."
@@ -98,7 +98,7 @@
             </ng-template>
         </p-data-view>
         <div>
-            <p-dialog class="min-h-1/2" header="Update Book" (onHide)="endBookCreation()" [modal]="true" [visible]="createDialogVisible()">
+            <p-dialog class="min-h-1/2" header="Add Book" (onHide)="endBookCreation()" [modal]="true" [visible]="createDialogVisible()">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid-rows-4">
                         <div class="grid-cols-2 mb-3">
@@ -146,7 +146,7 @@
                             <p-input-number [formField]="$any(createForm.stock)" />
                         </div>
                         <div>
-                            <p-button [disabled]="createForm().invalid()" type="submit">Create</p-button>
+                            <p-button [disabled]="createForm().invalid()" type="submit">Add Book</p-button>
                         </div>
                     </form>
                 </div>

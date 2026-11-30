@@ -121,6 +121,7 @@ export class Catalog implements OnInit  {
       this.eventEmitterService.emitStateChangedEvent();
     } catch (err: any) {
       this.messageService.add({ severity: 'error', summary: 'Adding Book Error', detail: err.error.message, life: 30000 });
+      this.createDialogVisible.set(false);
     } finally {
       this.loading.set(false);
       this.loadingMessage.set('');
