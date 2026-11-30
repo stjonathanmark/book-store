@@ -65,7 +65,7 @@ Again, I have no doubt the intended audience has everything they need on their c
 
 1) Using your preferred CLI, navigate to the inside of the **book-store** folder in the **ui** folder.
     * File path from cloned root folder should be **.\ui\book-store**.
-    * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **anuglar.json**, the **src** folder, etcetera.
+    * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **angular.json**, the **src** folder, etcetera.
 2) Run the command **npm install** to install the packages required to run the UI application.
 3) From the same folder location run the command **ng serve** to run the application.
     * You will see logs in the CLI showing the build process, when you see **Local: http://localhost:4200/** at the bottom, it is ready.
