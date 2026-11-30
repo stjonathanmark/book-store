@@ -37,7 +37,7 @@ public class BookRepository : BaseRepository<Book, int>, IBookRepository
 
         values.Add(value);
 
-        List<string> searchBys = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
+        List<string> searchBys = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.Title];
 
         searchBy = searchBy.ToLower();
         if (!searchBys.Contains(searchBy)) return [];

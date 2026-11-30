@@ -15,7 +15,7 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, HttpClient httpCl
     private readonly HttpClient http = httpClient;
     private readonly OpenLibraryOptions settings = options.Value;
     private readonly IBookRepository bookRepo = bookRepository;
-    private readonly List<string> allowedSearchAttrs = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
+    private readonly List<string> allowedSearchAttrs = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.Title];
 
     public async Task<OpenLibraryResult> SearchAsync(string searchTerm, string searchBy, int pageNumber, int pageSize)
     {

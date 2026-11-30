@@ -26,7 +26,7 @@ public static class SearchOpenLibrary
 
     public class Validator : MultiEntityRequestValidator<Query, Response>
     {
-        private readonly List<string> allowedSearchBys = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.ISBN, SearchOpenLibraryBy.Title];
+        private readonly List<string> allowedSearchBys = [SearchOpenLibraryBy.Author, SearchOpenLibraryBy.Title];
 
         public Validator()
         {

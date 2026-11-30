@@ -15,8 +15,7 @@ export class SearchCatalogUseCase extends BasePagingUseCase {
     getSearcyByOptions() {
         return [
             { label: 'Title', value: 'title' },
-            { label: 'Author', value: 'author' },
-            { label: 'ISBN', value: 'isbn' }
+            { label: 'Author', value: 'author' }
         ];
     }
 
