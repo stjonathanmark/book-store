@@ -29,7 +29,7 @@
 ### Software System Prerequisites for running API application from CLI. (Not getting into hardware)
 While I have no doubt the intended audience for this repository already have computers that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, in case their is any reason that it does not seem to work.
 
-- **.Net SDK 10.\*** must be installed. Even if you have **.Net SDK 11** installed, to remove all doubt make sure **.Net SDK 10.\*** is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+- **.Net SDK 10.\*** must be installed. Even if you have **.Net SDK 11** installed, to remove all doubt, make sure **.Net SDK 10.\*** is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
     * The .Net SDK in general gives access to the **dotnet** CLI command.
     * Run the command **dotnet --info** to see which versions of .Net SDK is installed on you system.
 - **Entity Framework Core Tools for .NET CLI version 10.\*** or higher needs to be installed.
