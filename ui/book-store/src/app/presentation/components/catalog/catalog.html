@@ -70,8 +70,8 @@
                                     </div>
                                     <div>
                                         <b>Publish Year:</b> 
-                                        @if (book.year) { 
-                                            {{ book.year }} 
+                                        @if (book.firstPublishYear) { 
+                                            {{ book.firstPublishYear }} 
                                         } @else { 
                                             No Year Found
                                         }
@@ -115,7 +115,7 @@
                         </div>
                         <div class="grid-cols-2 mb-3">
                             <div class="font-bold text-right: pr-0.5">Published Year:</div>
-                            <div>{{ bookToAdd()?.firstPublishYear ?? 'No Year Found' }}</div>
+                            <div>{{ bookToAdd()?.firstPublishYear != undefined && bookToAdd()?.firstPublishYear != 0 ? bookToAdd()?.firstPublishYear : "" }}</div>
                         </div>
                     </div>
                     <form class="grid-rows-3" (submit)="submitCreateForm($event)">

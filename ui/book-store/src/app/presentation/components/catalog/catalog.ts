@@ -62,7 +62,7 @@ export class Catalog implements OnInit  {
 
   async submit(evt: SubmitEvent) {
     evt.preventDefault();
-    console.log('submitting')
+
     this.loadingMessage.set('Searching Catalog Books. Please wait.');
     this.loading.set(true);
     try
@@ -74,17 +74,14 @@ export class Catalog implements OnInit  {
       this.totalRecords.set(this.searchCatalog.itemCount);
 
     } catch(err: any) {
-      console.log(err)
       this.messageService.add({ severity: 'error', summary: 'Search Catalog Error', detail: err.error.message, life: 30000 });
     } finally {
       this.loading.set(false);
       this.loadingMessage.set('');
-      console.log('finish submitting')
     }
   }
 
   async lazyLoad(evt: DataViewLazyLoadEvent) {
-    console.log('Lazy Loading');
     this.loadingMessage.set('Paging Catalog Books. Please wait.');
     this.loading.set(true);
     try {
@@ -96,7 +93,6 @@ export class Catalog implements OnInit  {
     } finally {
       this.loading.set(false);
       this.loadingMessage.set('');
-      console.log('finish')
     }
   }
 
@@ -104,14 +100,12 @@ export class Catalog implements OnInit  {
     this.bookToAdd.set(book)
     this.createForm().reset();
     this.createDialogVisible.set(true);
-    console.log('started book creation');
   }
   
   endBookCreation() {
     this.bookToAdd.set(null);
     this.createModel.set({ genre: null, price: 0, stock: null });
     this.createDialogVisible.set(false);
-    console.log('ended book creation')
   }
 
   async submitCreateForm(evt: SubmitEvent) {
