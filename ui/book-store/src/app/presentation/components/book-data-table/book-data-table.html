@@ -118,7 +118,7 @@
 </p-table>
 
 <div>
-    <p-dialog class="min-h-1/2" header="Update Book" (onHide)="endBookUpdate()" [modal]="true" [visible]="updateDialogVisible()">
+    <p-dialog  styleClass="min-h-1/2 max-w-2/3" header="Update Book" (onHide)="endBookUpdate()" [modal]="true" [visible]="updateDialogVisible()">
         <div class="grid grid-cols-2 gap-4">
             <div class="grid-rows-4">
                 <div class="grid-cols-2 mb-3">
@@ -141,21 +141,21 @@
             <form class="grid-rows-3" (submit)="submit($event)">
                 <div class="mb-3">
                     <label class="block font-bold">Genre:</label>
-                    <p-select [options]="updateBookGenreOptions()" [formField]="$any(updateForm.genre)" />
+                    <p-select [options]="updateBookGenreOptions()" [formField]="$any(updateForm.genre)" fluid/>
                     @if (genre.invalid()) {
                         <small class="text-red-500 block">{{ genre.errors()[0].message }}</small>
                     }
                 </div>
                 <div class="mb-3">
                     <label class="block font-black">Price:</label>
-                    <p-input-number mode="currency" currency="USD" [formField]="$any(updateForm.price)" />
+                    <p-input-number mode="currency" currency="USD" [formField]="$any(updateForm.price)" fluid/>
                     @if (price.invalid()) {
                         <small class="text-red-500 block">{{ price.errors()[0].message }}</small>
                     }
                 </div>
                 <div class="mb-3">
                     <label class="block font-bold">Stock:</label>
-                    <p-input-number [formField]="$any(updateForm.stock)" />
+                    <p-input-number [formField]="$any(updateForm.stock)" fluid/>
                 </div>
                 <div>
                     <p-button [disabled]="updateForm().invalid()" type="submit">Update</p-button>

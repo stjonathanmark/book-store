@@ -74,7 +74,7 @@ Again, I have no doubt the intended audience has everything they need on their c
 
 ## Issues you may notice with the UI
 1) Some of the PrimeNG controls seem to show an invalid state before they are touched or in a dirty state. I did my best with this, but from my research it seems to that is an issue with PrimeNG that needs to be addressed specifically with the "pInputText" attribute that is used in the ```<input type="text" />``` element.
-2) With the paging, even though every things operates as it should, sometimes the wrong page link seems to be highlighted. For example, you are on page 1, but the 2 link is highlighted. Again, it still operates correctly, but the UI would definitely throw some people off. This as well seems to be a problem with the PrimeNG library.
+2) **(Fixed)** With the paging, even though every things operates as it should, sometimes the wrong page link seems to be highlighted. For example, you are on page 1, but the 2 link is highlighted. Again, it still operates correctly, but the UI would definitely throw some people off. This as well seems to be a problem with the PrimeNG library.
 3) If these are just things I am missing, I am humble enough to realize I don't see and know everything and would be more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
 
 ## Architectual decision worth mentioning

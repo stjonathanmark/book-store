@@ -99,7 +99,7 @@
             </ng-template>
         </p-data-view>
         <div>
-            <p-dialog class="min-h-1/2" header="Add Book" (onHide)="endBookCreation()" [modal]="true" [visible]="createDialogVisible()">
+            <p-dialog styleClass="min-h-1/2 max-w-2/3" header="Add Book" (onHide)="endBookCreation()" [modal]="true" [visible]="createDialogVisible()">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid-rows-4">
                         <div class="grid-cols-2 mb-3">
@@ -126,7 +126,7 @@
                                 placeholder="Select a Genre" 
                                 [options]="createBookGenreOptions()" 
                                 [formField]="$any(createForm.genre)" 
-                                [class.p-invalid]="genre.touched() && genre.dirty() && genre.invalid()"/>
+                                [class.p-invalid]="genre.touched() && genre.dirty() && genre.invalid()" fluid/>
                             @if (genre.touched() && genre.invalid()) {
                                 <small class="text-red-500 block">{{ genre.errors()[0].message }}</small>
                             }
@@ -137,14 +137,14 @@
                                 mode="currency" 
                                 currency="USD" 
                                 [formField]="$any(createForm.price)" 
-                                [class.p-invalid]="price.touched() && price.dirty() && price.invalid()"/>
+                                [class.p-invalid]="price.touched() && price.dirty() && price.invalid()" fluid/>
                             @if (price.touched() && price.invalid()) {
                                 <small class="text-red-500 block">{{ price.errors()[0].message }}</small>
                             }
                         </div>
                         <div class="mb-3">
                             <label class="block font-bold">Stock:</label>
-                            <p-input-number [formField]="$any(createForm.stock)" />
+                            <p-input-number [formField]="$any(createForm.stock)" fluid />
                         </div>
                         <div>
                             <p-button [disabled]="createForm().invalid()" type="submit">Add Book</p-button>
