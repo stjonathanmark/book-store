@@ -60,6 +60,8 @@ namespace BookStore.Infrastructure.Migrations
 
                     b.HasIndex("Author");
 
+                    b.HasIndex("Genre");
+
                     b.HasIndex("Isbn")
                         .IsUnique();
 
