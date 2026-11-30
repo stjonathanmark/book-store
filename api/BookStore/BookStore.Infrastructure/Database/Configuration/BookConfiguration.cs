@@ -11,6 +11,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
         builder.ToTable("books");
 
         builder.HasKey(b => b.Id);
+        builder.HasIndex(b => b.Title);
+        builder.HasIndex(b => b.Author);
+        builder.HasIndex(b => b.Isbn).IsUnique();
         builder.HasIndex(b => b.OpenLibraryKey).IsUnique();
 
         builder.Ignore(b => b.GenreName);
