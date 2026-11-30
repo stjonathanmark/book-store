@@ -29,7 +29,7 @@
 ### Software System Prerequisites for running API application from CLI. (Not getting into hardware)
 While I have no doubt the intended audience for this repository already have computers that meet the requirements to run this application, I just want to be sure that I gave all the neccessary information, in case their is any reason that it does not seem to work.
 
-- **.Net SDK 10.\*** must be installed. Even if you have **.Net SDK 11**., to remove all doubt make sure **.Net SDK 10.\*** is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+- **.Net SDK 10.\*** must be installed. Even if you have **.Net SDK 11** installed, to remove all doubt make sure **.Net SDK 10.\*** is installed. If anyone needs it, here is the [download link](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
     * The .Net SDK in general gives access to the **dotnet** CLI command.
     * Run the command **dotnet --info** to see which versions of .Net SDK is installed on you system.
 - **Entity Framework Core Tools for .NET CLI version 10.\*** or higher needs to be installed.
@@ -39,13 +39,13 @@ While I have no doubt the intended audience for this repository already have com
     * Run **dotnet tool update --global dotnet-ef** if you need to upgrade.
 
 ## Back to Instructions to run API application from CLI
-3) Using your CLI of choice, navigate to the inside of the **BookStore** folder in the **api** folder, where the **BookStore.sln** file resides.
+3) Using your preferred CLI, navigate to the inside of the **BookStore** folder in the **api** folder, where the **BookStore.sln** file resides.
     * File Path from cloned root folder should be **.\api\BookStore\***
     * Run the **dir** command (**li** on Mac) to view all the content of the directory to be sure the **BookStore.sln** resides in that location.
 4) Run the command **dotnet restore** to restore all the packages needed for the application to run.
 5) Navigate to the inside of **BookStore.Api** folder, which is in the same folder as the **BookStore.sln** file.
     * File path from cloned root folder should be **.\api\BookStore\BookStore.Api**.
-    * Run the **dir** command (**li** on Mac) view all the contents of the directory to be sure the **BookStore.Api.csproj** resides in that location.
+    * Run the **dir** command (**li** on Mac) to view all the contents of the directory to be sure the **BookStore.Api.csproj** resides in that location.
 6) Run the command **dotnet ef database update** to create the SQLite database file.
     * You will likely see a few logged messages such as **"Build started..."**, **"Build Succeeded."**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
     * The database will be a file named **bookstore.db** in the **BookStore.Api** project folder. 
@@ -63,19 +63,19 @@ Again, I have no doubt the intended audience has everything they need on their c
 - **Node.js v20.19.0** or higher needs to be install for the UI applicaiton to run on your computer. If anyone needs it, here is the [download link](https://nodejs.org/en/download). **Using Node.js v22 or higher is recommended.** Run the **node --version** command to see the version currently installed.
 
 
-1) Using the CLI of your choice, navigate to the inside of the **book-store** folder in the **ui** folder.
+1) Using your preferred CLI, navigate to the inside of the **book-store** folder in the **ui** folder.
     * File path from cloned root folder should **.\ui\book-store**.
     * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **anuglar.json**, the **src** folder, etcetera.
 2) Run the command **npm install** to install the packages required to run the UI application.
 3) From the same folder location run the command **ng serve** to run the application.
-    * You will see logs in the CLI showing the build process, when at the bottom **Local: http://localhost:4200/** it is ready.
-4) With both apps running simultaneously, open up your browser of choice. Type **http://localhost:4200/** in the address bar and press enter.
+    * You will see logs in the CLI showing the build process, when you see **Local: http://localhost:4200/** at the bottom, it is ready.
+4) With both apps running simultaneously, open up your preferred browser, type **http://localhost:4200/** in the address bar, and press enter.
 5) Enjoy!!!!!!!
 
 ## Issues you may notice with the UI
 1) Some of the PrimeNG controls seem to show an invalid state before they are touched or in a dirty state. I did my best with this, but from my research it seems to that is an issue with PrimeNG that needs to be addressed specifically with the "pInputText" attribute that is used in the ```<input type="text" />``` element.
 2) With the paging, even though every things operates as it should, sometimes the wrong page link seems to be highlighted. For example, you are on page 1, but the 2 link is highlighted. Again, it still operates correctly, but the UI would definitely throw some people off. This as well seems to be a problem with the PrimeNG library.
-3) If these are just things I am missing, I am more than humble enough to realize I don't see and know everything and more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
+3) If these are just things I am missing, I am humble enough to realize I don't see and know everything and would be more than willing to hear what the solutions would be. I could have kept researching, but time is a precious commodity, as some would say. 
 
 ## Architectual decision worth mentioning
 In the Part 2 - Web (Angular 21) section of your Technical Assessment document, a bullet point states "Implement the Repository pattern", where one would make repository interfaces in the Application layer and concrete implementations in the Infrastructure layer. Specifically it states this for the Searching the Open Library and doing the CRUD operations for the book store. I decided to go with the Port/Adpater pattern on this. The reason for my decision was the API I built does not just return the data, it returns the data wrapped in responses that hold extra information such as the status of the response, defined messages, paging information, and any other data miscellaneous that would be useful. Now, if I had made the API to simply return data get/retrieval endpoints and nothing for the the create/post, update/put/patch, and deletes/delete endpoints, I would have implemented the Repository pattern on the UI side. However, with how I constructed the API, it seemed to make more sense conceptually to make them Services with Ports, which are interfaces for services in the Application layer, and Adapters, which are concrete implementations of the service interfaces in the Infrastructure layer. Also, construction of the response objects as DTOs in the Application layer that immulate and hold the data for the responses objects from the API, inorder to follow the Clean Architecture pattern, I was forced to move in this direction. Everything thing else pretty much follows the spirit of what is written in the Technical Assessment document. In the end, it ultimately acheives the same goal. Just a small matter of naming and location of interfaces, classes, and folders. This may not be a big deal, I just wanted to show I was attentive to what was written in the technical assessment document, that this was an intentional decision, and finally, give reasoning for the decision. 
