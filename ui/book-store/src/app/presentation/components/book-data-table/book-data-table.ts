@@ -47,6 +47,7 @@ export class BookDataTable implements OnInit {
   books = signal(new Array<Book>());
   loading = signal(false);
   loadingMessage = signal('first');
+  first = signal<number | undefined>(0);
   totalRecords = signal(0);
 
   showUpdateDialog() {
@@ -68,7 +69,10 @@ export class BookDataTable implements OnInit {
         this.loadingMessage.set('Filtering books by Genre. Please wait.')
         this.loading.set(true);
         this.getBooks.applyGenreFilter((<any>evt).detail);
+
+        this.getBooks.pageNumber - 1;
         this.books.set(await this.getBooks.execute());
+        this.first.set(0);
         this.totalRecords.set(this.getBooks.itemCount);
       } catch(err: any) {
         this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.error.message, life: 30000 });
@@ -87,12 +91,12 @@ export class BookDataTable implements OnInit {
       this.loading.set(true)
 
       this.getBooks.setupPaging(evt.first, evt.rows);
-      
       this.getBooks.clearOrderBys();
-      this.getBooks.applyOrderBy(evt.sortField, evt.sortOrder)
+      this.getBooks.applyOrderBy(evt.sortField, evt.sortOrder);
 
       this.books.set(await this.getBooks.execute());
 
+      this.first.set(this.getBooks.first);
       this.totalRecords.set(this.getBooks.itemCount);
     } catch(err: any) {
         this.messageService.add({ severity: 'danger', summary: 'Data Table Error', detail: err.error.message, life: 30000 });

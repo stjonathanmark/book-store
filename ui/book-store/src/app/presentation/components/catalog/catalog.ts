@@ -38,6 +38,7 @@ export class Catalog implements OnInit  {
 
   loading = signal(false);
   loadingMessage = signal('');
+  first = signal<number | undefined>(0);
   totalRecords = signal(0);
   
   searchModel = signal<SearchCatalogData>({ searchBy: '', searchTerm: '' });
@@ -70,6 +71,7 @@ export class Catalog implements OnInit  {
       this.searchCatalog.searchBy = this.searchBy.value();
       this.searchCatalog.searchTerm = this.searchTerm.value();
       this.searchCatalog.pageNumber = 1;
+      this.first.set(0);
       this.openLibraryBooks.set(await this.searchCatalog.execute());
       this.totalRecords.set(this.searchCatalog.itemCount);
 
@@ -86,7 +88,10 @@ export class Catalog implements OnInit  {
     this.loading.set(true);
     try {
       this.searchCatalog.setupPaging(evt.first, evt.rows);
+
       this.openLibraryBooks.set(await this.searchCatalog.execute());
+      
+      this.first.set(this.searchCatalog.first);
       this.totalRecords.set(this.searchCatalog.itemCount);
     } catch(err: any) {
       this.messageService.add({ severity: 'error', summary: 'Paging Catalog Error', detail: err.error.message, life: 30000 });

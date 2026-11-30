@@ -36,6 +36,7 @@
             [lazy]="true"
             [lazyLoadOnInit]="false"
             [loading]="loading()"
+            [first]="first()";
             [paginator]="!loading() && searchForm().valid() && openLibraryBooks().length > 0"
             [rows]="10"
             [rowsPerPageOptions]="[10, 25, 50, 100]"
