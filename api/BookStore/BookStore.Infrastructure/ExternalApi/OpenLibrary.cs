@@ -52,7 +52,7 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, HttpClient httpCl
         {
             var msg = (ex.InnerException is TimeoutException)
                 ? $"Request for Open Library API search timed out, excceding the configured {settings.SecondsBeforeTimeout} seconds to complete."
-                : "Request to the Open Library API failed. Please try again. If the issue continues, try a different search term";
+                : "The Open Library API request failed. Please try again. If the issue continues, try a different search by attribute and/or search term";
 
             var appEx = new ApplicationException(msg, ex);
             if (httpResponse is not null)
