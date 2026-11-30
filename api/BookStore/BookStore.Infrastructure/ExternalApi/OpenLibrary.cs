@@ -30,7 +30,7 @@ public class OpenLibrary(IOptions<OpenLibraryOptions> options, HttpClient httpCl
             http.BaseAddress = new Uri(settings.ApiUrl);
             http.Timeout = new TimeSpan(0, 0, settings.SecondsBeforeTimeout);
 
-            httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort={searchBy}&page={pageNumber}&limit={pageSize + openLibKeys.Count}");
+            httpResponse = await http.GetAsync($"?q={searchBy}:{searchTerm}&fields={string.Join(", ", settings.Fields)}&sort=title&page={pageNumber}&limit={pageSize + openLibKeys.Count}");
 
             httpResponse.EnsureSuccessStatusCode();
 
