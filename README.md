@@ -1,7 +1,7 @@
 # Book Store App
 
 ## Instructions (After you have cloned the repository to a local directory)
-1. Go the directory that the repository code was cloned to.
+1. Go to the directory that the repository code was cloned to.
 2. You will see 2 folders inside, one is named **api** and the other **ui**.
     * The **api** folder holds the code for the API project written withe C# and .Net 10 in a folder named **BookStore**.
     * The **ui** folder holds the code for the web UI written written with HTML, Typescript, Angular v21, PrimeNG v21, and Tailwind CSS in a folder named **book-store**.
