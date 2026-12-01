@@ -19,7 +19,7 @@ export class UpdateBookUseCase {
     }
 
     async execute(id: number, updatedData: ManagedBookData) {
-        const response = await this.bookService.update(id, updatedData.genre!, updatedData.price, updatedData.stock ?? 0);
+        const response = await this.bookService.update(id, updatedData.genre!, updatedData.price!, updatedData.stock ?? 0);
         
         if (!response.successful) {
             var errOpts = new AppErrorOptions();

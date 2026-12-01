@@ -49,11 +49,12 @@ export class Catalog implements OnInit  {
 
   bookToAdd = signal<OpenLibraryBook | null>(null);
   createBookGenreOptions = signal<Array<Option>>([]);
-  createModel = signal<ManagedBookData>({ genre: null, price: 0, stock: null });
+  createModel = signal<ManagedBookData>({ genre: null, price: null, stock: null });
   createDialogVisible = signal(false);
   createForm = form(this.createModel, (s) => {
     required(s.genre, { message: 'Genre is required.'});
-    min(s.price, 0.01, {message: 'Price must be $0.01 or higher.'});
+    required(s.price, { message: 'Price is required.' });
+    min(s.price, 0.01, { message: 'Price must be $0.01 or higher.'});
   });
 
   ngOnInit() {
@@ -90,7 +91,7 @@ export class Catalog implements OnInit  {
       this.searchCatalog.setupPaging(evt.first, evt.rows);
 
       this.openLibraryBooks.set(await this.searchCatalog.execute());
-      
+
       this.first.set(this.searchCatalog.first);
       this.totalRecords.set(this.searchCatalog.itemCount);
     } catch(err: any) {
@@ -109,8 +110,9 @@ export class Catalog implements OnInit  {
   
   endBookCreation() {
     this.bookToAdd.set(null);
-    this.createModel.set({ genre: null, price: 0, stock: null });
+    this.createModel.set({ genre: null, price: null, stock: null });
     this.createDialogVisible.set(false);
+    this.createForm().reset();
   }
 
   async submitCreateForm(evt: SubmitEvent) {

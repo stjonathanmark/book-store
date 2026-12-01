@@ -33,7 +33,7 @@ export class CreateBookUseCase {
         bookToCreate.publishedYear = book.firstPublishYear;
 
         bookToCreate.genre = createBookData.genre;
-        bookToCreate.price = createBookData.price;
+        bookToCreate.price = createBookData.price!;
         bookToCreate.stock = createBookData.stock;
 
         const response = await this.bookService.create(bookToCreate);

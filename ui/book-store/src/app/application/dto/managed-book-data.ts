@@ -1,7 +1,7 @@
 import { Genre } from "../../domain/entities/genre"
 
 export interface ManagedBookData {
-    price: number;
+    price: number | null;
     genre: Genre | null;
     stock: number | null; 
 }

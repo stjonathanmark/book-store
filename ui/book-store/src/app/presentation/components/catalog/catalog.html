@@ -137,8 +137,9 @@
                                 mode="currency" 
                                 currency="USD" 
                                 [formField]="$any(createForm.price)" 
-                                [class.p-invalid]="price.touched() && price.dirty() && price.invalid()" fluid/>
-                            @if (price.touched() && price.invalid()) {
+                                [class.p-invalid]="price.touched() && price.dirty() && price.invalid()"
+                                fluid />
+                            @if (price.dirty() && price.touched() && price.invalid()) {
                                 <small class="text-red-500 block">{{ price.errors()[0].message }}</small>
                             }
                         </div>
