@@ -154,8 +154,9 @@ export class BookDataTable implements OnInit {
 
   endBookUpdate() {
     this.bookToUpdate.set(null);
-    this.updateModel.set({ genre: null, price: 0, stock: null });
+    this.updateModel.set({ genre: null, price: null, stock: null });
     this.updateDialogVisible.set(false);
+      this.updateForm().reset();
   }
 
   async submit(evt: SubmitEvent) {
