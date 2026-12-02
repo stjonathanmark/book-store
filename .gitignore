@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# AI Skill Files
+.github
+
 # Sqlite Databse Fiels
 *.db
 *.db-shm
