@@ -76,7 +76,7 @@ namespace BookStore.Tests
             Assert.AreEqual(request.DefaultErrorMessage, response.Message);
         }
 
-        [TestMethod(DisplayName = "Http status is 500 or Internal Server Error when not Applicaiton exception is thrown.")]
+        [TestMethod(DisplayName = "Http status is 500 or Internal Server Error when non Applicaiton exception is thrown.")]
         public async Task HttpStatusIs500OrInternalServerErrorWhenNonApplicaitonExceptionIsThrown()
         {
             var exceptionMsg = "Exception message for testing purposes.";
