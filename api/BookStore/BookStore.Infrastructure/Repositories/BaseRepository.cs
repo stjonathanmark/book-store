@@ -94,8 +94,6 @@ public abstract class BaseRepository<TEntity, TId>(DbContext dbContext) : IBaseR
         var take = pageSize;
         var skip = (pageNumber.HasValue && pageSize.HasValue) ? (pageNumber.Value - 1) * pageSize : null;
 
-        EntitiesFound = query.Count();
-
         if (!string.IsNullOrEmpty(orderBy))
             query = query.OrderBy(orderBy);
 
