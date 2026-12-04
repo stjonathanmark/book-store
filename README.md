@@ -22,7 +22,7 @@
     * This tells Visual Stuido to use the **http** launch profile when running the application. This means the the application will run without using a TSL/SSL certificate and the communication will not be encrypted between the API and it's clients. 
     * This is required to work with the current version of the UI application in this demo. Otherwise more configuration would be needed on the UI side for this demo application. KISS (Keeping it simple stupid)
 12) Now click on the green arrow pointing right to start running the application.
-    * A prompt should pop up with the first message saying "Now listening on: **http://localhost:5111**"
+    * A prompt should pop up with the first message saying **"Now listening on: http://localhost:5111"**
 
 ## How to run API application from CLI tool
 
@@ -51,9 +51,9 @@ While I have no doubt the intended audience for this repository already has comp
     * The database will be a file named **bookstore.db** in the **BookStore.Api** project folder. 
     * Run the **dir** command (**li** on Mac) to view the database that was created.
 7) In the same folder location, run the command **dotnet run** to start running the application.
-    * The CLI you are using should now show the first message as "Now listening on: **http://localhost:5111**" and continuing to run showing any logs from the aplication. (You will have to use another CLI for running the UI and other things.) 
+    * The CLI you are using should now show the first message as **"Now listening on: http://localhost:5111"** and continuing to run showing any logs from the aplication. (You will have to use another CLI for running the UI and other things.) 
     * By default, the **dotnet** CLI tool uses the first available launch profile in the project's **launchSettings.json** file in the **Properties** folder, so it should run using **http** and not **https**.
-    * If for any reason it is running on **https** and the first message in the prompt says "Now listening on: **https://localhost:7137**" stop the application by pressing Ctrl-C with focus on the CLI and run **dotnet run --launchProfile http** to ensure it using the **http** launch profile.
+    * If for any reason it is running on **https** and the first message in the prompt says **"Now listening on: https://localhost:7137"** stop the application by pressing Ctrl-C with focus on the CLI and run **dotnet run --launchProfile http** to ensure it using the **http** launch profile.
 
 ## How to run the UI application from CLI (Don't really think there's any other way, right?)
 
