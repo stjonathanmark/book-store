@@ -21,7 +21,7 @@ namespace BookStore.Tests
             Assert.IsFalse(response.Successful);
         }
 
-        [TestMethod(DisplayName = "Http status 400 or Bad Request when validation fails.")]
+        [TestMethod(DisplayName = "Http status is 400 or Bad Request when validation fails.")]
         public async Task HttpStatusIs400OrBadRequestWhenValidationFails()
         {
             var createBookHandler = GetHandlerThatAlwaysFailsValidation();
