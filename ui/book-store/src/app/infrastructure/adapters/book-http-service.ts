@@ -5,7 +5,7 @@ import { inject, Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
 import { OrderByDirection } from "../../application/data/order-by-direction";
-import { FilterValue } from "../../application/data/filterValue";
+import { FilterValue } from "../../application/data/filter-value";
 import { Genre } from "../../domain/entities/genre";
 
 @Injectable({

@@ -2,7 +2,7 @@ import { InjectionToken } from "@angular/core";
 import { Book } from "../../domain/entities/book";
 import { CreateBookResponse, DeleteBookResponse, GetBookResponse, GetBooksResponse, GetGenreOptionsResponse, UpdateBookResponse } from "../dto/book-responses";
 import { OrderByDirection } from "../data/order-by-direction";
-import { FilterValue } from "../data/filterValue";
+import { FilterValue } from "../data/filter-value";
 import { Genre } from "../../domain/entities/genre";
 
 export interface BookService {

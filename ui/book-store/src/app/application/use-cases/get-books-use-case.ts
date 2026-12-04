@@ -1,6 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { BOOK_SERVICE_TOKEN } from "../ports/book-service";import { OrderByDirection } from "../data/order-by-direction";
-import { FilterValue } from "../data/filterValue";
+import { FilterValue } from "../data/filter-value";
 import { FilterMetadata } from "primeng/api";
 import { Genre } from "../../domain/entities/genre";
 import { BasePagingUseCase } from "./base-paging-use-case";
