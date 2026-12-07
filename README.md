@@ -16,13 +16,13 @@
 9) Open the **Package Manager Console** by clicking it's tab with the same name at the bottom. 
     * If for any reason the **Package Manager Console** is not an availble tab at the bottom, you can click on the **View** menu at the top, hover over the **Other Windows** option and on the sub menu that pops out, click on **Package Manager Console** and it should appear at the bottom.
 10) Run the command **Update-Database** in the **Package Manager Console**. This will create the SQLite database for the application. 
-    * You will likely see a few logged messages such as **"Build started..."**, **"Build Succeeded."**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
+    * You will likely see a few logged messages such as **Build started...**, **Build Succeeded.**, and some SQL commands that will be executed against the database. When you see **Done.**, that means the operation is complete and database is ready for use.
     * The database will appear as a file named **bookstore.db** under the **BookStore.Api** project. 
 11) At the top in the middle you will see a green arrow pointing to the right, and likely will see **https** by it. Right after **https**, you will see an arrow pointing down. Click the arrow pointing down and choose **http** from the menu.
     * This tells Visual Stuido to use the **http** launch profile when running the application. This means the the application will run without using a TSL/SSL certificate and the communication will not be encrypted between the API and it's clients. 
     * This is required to work with the current version of the UI application in this demo. Otherwise more configuration would be needed on the UI side for this demo application. KISS (Keeping it simple stupid)
 12) Now click on the green arrow pointing right to start running the application.
-    * A prompt should pop up with the first message saying **"Now listening on: http://localhost:5111"**
+    * A prompt should pop up with the first message saying **Now listening on: http://localhost:5111**
 
 ## How to run API application from CLI tool
 
@@ -51,9 +51,9 @@ While I have no doubt the intended audience for this repository already has comp
     * The database will be a file named **bookstore.db** in the **BookStore.Api** project folder. 
     * Run the **dir** command (**li** on Mac) to view the database that was created.
 7) In the same folder location, run the command **dotnet run** to start running the application.
-    * The CLI you are using should now show the first message as **"Now listening on: http://localhost:5111"** and continuing to run showing any logs from the aplication. (You will have to use another CLI for running the UI and other things.) 
+    * The CLI you are using should now show the first message as **Now listening on: http://localhost:5111** and continuing to run showing any logs from the aplication. (You will have to use another CLI for running the UI and other things.) 
     * By default, the **dotnet** CLI tool uses the first available launch profile in the project's **launchSettings.json** file in the **Properties** folder, so it should run using **http** and not **https**.
-    * If for any reason it is running on **https** and the first message in the prompt says **"Now listening on: https://localhost:7137"** stop the application by pressing Ctrl-C with focus on the CLI and run **dotnet run --launchProfile http** to ensure it using the **http** launch profile.
+    * If for any reason it is running on **https** and the first message in the prompt says **Now listening on: https://localhost:7137**, stop the application by pressing Ctrl-C with focus on the CLI and run the command **dotnet run --launchProfile http** to ensure it using the **http** launch profile.
 
 ## How to run the UI application from CLI (Don't really think there's any other way, right?)
 
@@ -68,7 +68,7 @@ Again, I have no doubt the intended audience has everything they need on their c
     * Run the **dir** command (**li** on Mac) to view all content in the directory, like **package.json**, **angular.json**, the **src** folder, etcetera.
 2) Run the command **npm install** to install the packages required to run the UI application.
 3) From the same folder location run the command **ng serve** to run the application.
-    * You will see logs in the CLI showing the build process, when you see **Local: http://localhost:4200/** at the bottom, it is ready.
+    * You will see logs in the CLI showing the build process, when you see **Local: http://localhost:4200/** at the bottom right before the last line, it is ready.
 4) With both apps running simultaneously, open up your preferred browser, type **http://localhost:4200/** in the address bar, and press enter.
 5) Enjoy!!!!!!!
 
