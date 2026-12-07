@@ -67,6 +67,7 @@ export class Catalog implements OnInit  {
 
     this.loadingMessage.set('Searching Catalog Books. Please wait.');
     this.loading.set(true);
+
     try
     {
       this.searchCatalog.searchBy = this.searchBy.value();
@@ -75,7 +76,6 @@ export class Catalog implements OnInit  {
       this.first.set(0);
       this.openLibraryBooks.set(await this.searchCatalog.execute());
       this.totalRecords.set(this.searchCatalog.itemCount);
-
     } catch(err: any) {
       this.messageService.add({ severity: 'error', summary: 'Search Catalog Error', detail: err.error.message, life: 30000 });
     } finally {
@@ -87,11 +87,10 @@ export class Catalog implements OnInit  {
   async lazyLoad(evt: DataViewLazyLoadEvent) {
     this.loadingMessage.set('Paging Catalog Books. Please wait.');
     this.loading.set(true);
+
     try {
       this.searchCatalog.setupPaging(evt.first, evt.rows);
-
       this.openLibraryBooks.set(await this.searchCatalog.execute());
-
       this.first.set(this.searchCatalog.first);
       this.totalRecords.set(this.searchCatalog.itemCount);
     } catch(err: any) {
@@ -116,6 +115,8 @@ export class Catalog implements OnInit  {
   }
 
   async submitCreateForm(evt: SubmitEvent) {
+    evt.preventDefault();
+
     this.loadingMessage.set('Adding new book to store. Please wait.');
     this.loading.set(true);
 
