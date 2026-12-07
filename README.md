@@ -40,7 +40,7 @@ While I have no doubt the intended audience for this repository already has comp
 
 ## Back to Instructions to run API application from CLI
 3) Using your preferred CLI, navigate to the inside of the **BookStore** folder in the **api** folder, where the **BookStore.sln** file resides.
-    * File Path from cloned root folder should be **.\api\BookStore\***
+    * File Path from cloned root folder should be **.\api\BookStore**.
     * Run the **dir** command (**li** on Mac) to view all the content of the directory to be sure the **BookStore.sln** resides in that location.
 4) Run the command **dotnet restore** to restore all the packages needed for the application to run.
 5) Navigate to the inside of **BookStore.Api** folder, which is in the same folder as the **BookStore.sln** file.
