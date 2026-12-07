@@ -12,7 +12,7 @@
 5. If the **Solution Explorer** panel is not already open, just click on the side tab with the the name **Solution Explorer**.
 6. Right click (Two-Finger tap/Control click in Mac) the solution which is the entity at the top of the **Solution Explorer** display hierarchy with the name of the solution **Solution 'BookStore'**. 
 7) In the context menu that appears, click the **Restore Nuget Packages** option. This will restore all the packages required to run the application. Wait for all packages to restore. You can see the status in the bottom left corner.
-8) Right click on the **BookStore.Api** project and click **Set as Startup Project** option the context menu.
+8) Right click (Two-Finger tap/Control click in Mac) on the **BookStore.Api** project and click **Set as Startup Project** option the context menu.
 9) Open the **Package Manager Console** by clicking it's tab with the same name at the bottom. 
     * If for any reason the **Package Manager Console** is not an availble tab at the bottom, you can click on the **View** menu at the top, hover over the **Other Windows** option and on the sub menu that pops out, click on **Package Manager Console** and it should appear at the bottom.
 10) Run the command **Update-Database** in the **Package Manager Console**. This will create the SQLite database for the application. 
