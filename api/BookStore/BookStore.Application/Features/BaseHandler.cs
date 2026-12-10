@@ -170,7 +170,7 @@ namespace BookStore.Application.Features
             }
             finally
             {
-                logger.LogInformation($"{request.Type} request handler has completed");
+                logger.LogInformation($"{request.Type} request handler has completed.");
             }
         }
     }
