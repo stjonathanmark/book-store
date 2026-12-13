@@ -58,7 +58,7 @@ export class BookDataTable implements OnInit {
     this.updateDialogVisible.set(false);
   }
 
-  async ngOnInit() {
+ ngOnInit() {
     this.addOnGenreChangeEventHandler();
     this.updateBookGenreOptions.set(this.updateBook.getGenreOptions());
   }

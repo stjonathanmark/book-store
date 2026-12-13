@@ -22,7 +22,7 @@ export class GetBooksUseCase extends BasePagingUseCase {
 
         if (genre > -1) {
             const filters = { 
-            genre: {  value: genre, matchMode: 'equals' } 
+                genre: {  value: genre, matchMode: 'equals' } 
             };
             this.applyFilters(<FilterMetadata>filters);
         }
