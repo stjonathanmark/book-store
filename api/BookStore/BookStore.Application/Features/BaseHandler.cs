@@ -4,7 +4,6 @@ using BookStore.Application.Paging;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Configuration;
 using System.Net;
 
 namespace BookStore.Application.Features
