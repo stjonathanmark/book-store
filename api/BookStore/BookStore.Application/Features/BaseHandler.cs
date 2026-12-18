@@ -114,7 +114,7 @@ namespace BookStore.Application.Features
         {
             try
             {
-                logger.LogInformation($"{request.Type} request handler has started.");
+                logger.LogInformation("{RequestType} request handler has started.", request.Type);
 
                 if (validator is not null)
                 {
@@ -134,7 +134,7 @@ namespace BookStore.Application.Features
                         foreach (var error in result.Errors)
                             validationErrRes.Data.Add($"{error.PropertyName}-{error.ErrorCode}", error.ErrorMessage);
 
-                        logger.LogError($"{validationErrRes.Message} Validation Errors: {{@Data}}", validationErrRes.Data);
+                        logger.LogError("{ValidationErrResMessage} Validation Errors: {@Data}", validationErrRes.Message, validationErrRes.Data);
 
                         return validationErrRes;
                     }
@@ -156,7 +156,7 @@ namespace BookStore.Application.Features
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, $"An exception has occurred in the {request.Type} request handler.");
+                logger.LogError(ex, "An exception has occurred in the {RequestType} request handler.", request.Type);
 
                 var isAppEx = ex is ApplicationException;
 
@@ -169,7 +169,7 @@ namespace BookStore.Application.Features
             }
             finally
             {
-                logger.LogInformation($"{request.Type} request handler has completed.");
+                logger.LogInformation("{RequestType} request handler has completed.", request.Type);
             }
         }
     }
