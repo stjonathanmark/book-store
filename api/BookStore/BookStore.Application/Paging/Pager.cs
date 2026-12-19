@@ -107,8 +107,8 @@ public class Pager : IPagingInfo
                 if (PageNumber < 1) PageNumber = 1;
                 else if (PageNumber > PageCount) PageNumber = pageCount;
 
-                int maxPagesBeforeCurrentPage = (int)Math.Floor(MaxPageLinks/ 2m);
-                int maxPagesAfterCurrentPage = (int)(MaxPageLinks% 2 == 0 ? Math.Ceiling(MaxPageLinks/ 2m) : Math.Floor(MaxPageLinks/ 2m));
+                int maxPagesBeforeCurrentPage = (int)Math.Floor(MaxPageLinks / 2m);
+                int maxPagesAfterCurrentPage = (int)(MaxPageLinks % 2 == 0 ? Math.Ceiling(MaxPageLinks / 2m) : Math.Floor(MaxPageLinks / 2m));
 
                 if (PageNumber <= maxPagesBeforeCurrentPage)
                 {
@@ -117,7 +117,7 @@ public class Pager : IPagingInfo
                 }
                 else if (PageNumber + maxPagesAfterCurrentPage > pageCount)
                 {
-                    StartPage = pageCount - (MaxPageLinks- 1);
+                    StartPage = pageCount - (MaxPageLinks - 1);
                     EndPage = PageCount;
                 }
                 else
@@ -132,10 +132,10 @@ public class Pager : IPagingInfo
             StartPage = EndPage = 1;
         }
 
-        ShowFirst = (StartPage > 1);
-        ShowPrev = (PageNumber!.Value > 1);
-        ShowNext = (PageNumber.Value < pageCount);
-        ShowLast = (EndPage < pageCount);
+        ShowFirst = StartPage > 1;
+        ShowPrev = PageNumber!.Value > 1;
+        ShowNext = PageNumber.Value < pageCount;
+        ShowLast = EndPage < pageCount;
     }
 
     public void PageEntities(long itemCount, int pageNumber, int pageSize, int maxPages)
