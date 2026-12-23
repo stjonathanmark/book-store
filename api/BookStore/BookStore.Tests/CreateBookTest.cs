@@ -118,7 +118,7 @@ namespace BookStore.Tests
             Assert.AreEqual(request.DefaultSuccessMessage, response.Message);
         }
 
-        private CreateBook.Handler GetHandlerThatAlwaysFailsValidation()
+        private static CreateBook.Handler GetHandlerThatAlwaysFailsValidation()
         {
             var unitOfWork = new Mock<IUnitOfWork>();
 
@@ -130,7 +130,7 @@ namespace BookStore.Tests
             return new CreateBook.Handler(logger, unitOfWork.Object, validator);
         }
 
-        private CreateBook.Handler GetHandlerThatAlwaysThrowsApplicationException(string exceptionMessage)
+        private static CreateBook.Handler GetHandlerThatAlwaysThrowsApplicationException(string exceptionMessage)
         {
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.Books.CreateAsync(It.IsAny<Book>())).ThrowsAsync(new ApplicationException(exceptionMessage));
@@ -154,11 +154,10 @@ namespace BookStore.Tests
             return new CreateBook.Handler(logger, unitOfWork.Object, validator);
         }
 
-        private CreateBook.Handler GetHandlerWithNoValidationErrorsOrExceptions()
+        private static CreateBook.Handler GetHandlerWithNoValidationErrorsOrExceptions()
         {
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.Books.CreateAsync(It.IsAny<Book>())).Returns(() => Task.CompletedTask);
-            unitOfWork.Setup(uow => uow.CommitAsync()).Returns(Task.Run(() => 0));
 
             var logger = NullLogger<CreateBook.Handler>.Instance;
 
